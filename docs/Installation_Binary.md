@@ -36,7 +36,7 @@ Ubuntu 26.04, 시스템 Python 3.14, NVIDIA RTX 40 계열(compute capability 8.9
 | 받는 PC에 필요한 것 | NVIDIA 드라이버, ROS 2, python3, CUDA 툴킷(스크립트가 apt로 설치, sudo) | NVIDIA 드라이버(580 이상), ROS 2, python3 + venv 모듈 |
 | CUDA 툴킷·컴파일러 | 필요 (spconv를 소스에서 빌드) | 불필요 (torch의 nvidia-* wheel이 CUDA 런타임을, cumm/spconv wheel이 컴파일된 커널을 포함) |
 | 설치 시간 | 30~60분 | 수 분 (wheel 복사 설치) |
-| GPU 범위 | 설치 시 PC의 GPU에 맞춰 빌드 | wheel을 만들 때 정한 범위 (`wheels/ARCHES`, 기본 RTX 20/30/40/50, A100, H100) |
+| GPU 범위 | 설치 시 PC의 GPU에 맞춰 빌드 | wheel을 만들 때 정한 범위 (`wheels/ARCHES`, 기본 RTX 20/30/40, A100, H100; RTX 50은 cumm 0.7.11 미지원) |
 
 설치 명령과 실행 명령은 두 변형이 같습니다. `install_binary.sh`가 `wheels/`에 torch wheel이 있으면 오프라인 방식으로,
 없으면 온라인 방식으로 동작합니다.

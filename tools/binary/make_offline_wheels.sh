@@ -8,12 +8,12 @@
 #
 # Downloads torch / torchvision (CUDA 13 build, brings the nvidia-* runtime wheels) and the python dependencies, and builds
 # cumm + spconv wheels from clean copies of their source trees for a RANGE of GPU architectures (fat binaries), so the
-# bundle runs on any GPU of that range. ARCHES below = RTX 20/30/40/50, A100, H100. Build time ~1-2 h (spconv).
+# bundle runs on any GPU of that range. ARCHES below = RTX 20/30/40, A100, H100 (sm 12.0 / RTX 50 is not supported by cumm 0.7.11). Build time ~1-2 h (spconv).
 # The wheels are specific to the running Python minor version (cp3XX) -- build on the same Ubuntu release as the target.
 # =====================================================================================================================
 set -euo pipefail
 W="${1:-$HOME/offline_wheels}"; mkdir -p "$W"
-ARCHES="${ARCHES:-7.5;8.0;8.6;8.9;9.0;12.0}"
+ARCHES="${ARCHES:-7.5;8.0;8.6;8.9;9.0}"   # cumm 0.7.11 does not know sm 12.0 (RTX 50)
 SRC_DIR="${SRC_DIR:-$HOME/.local/src}"
 TORCH_SPEC="${TORCH_SPEC:-torch==2.12.0 torchvision==0.27.0}"
 TORCH_INDEX="${TORCH_INDEX:-https://download.pytorch.org/whl/cu130}"
