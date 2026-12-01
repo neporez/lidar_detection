@@ -12,8 +12,8 @@ cd docker
 sudo docker build -t musv_lidar .                                  # 필요 시 --build-arg CUDA_ARCHS="..."
 sudo docker compose run --rm musv_lidar bash
 # 컨테이너 안에서: 체크포인트 다운로드 (GitHub Release) 후 실행
-cd /ros2_ws/src/rain_usv_perception/lidar_perception_detection/lidar_perception_detection/cfgs/ckpt
-wget https://github.com/neporez/rain_usv_perception/releases/download/v1.0.0/voxelnext_kriso_real_epoch_80.pth
+cd /ros2_ws/src/lidar_detection/lidar_perception_detection/lidar_perception_detection/cfgs/ckpt
+wget https://github.com/neporez/lidar_detection/releases/download/v1.0.0/voxelnext_kriso_real_epoch_80.pth
 ros2 launch lidar_perception_bringup perception_viz.launch.py          # 첫 실행 시 spconv JIT 빌드 (10~20 분)
 ```
 

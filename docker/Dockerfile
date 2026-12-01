@@ -1,5 +1,5 @@
 # =========================================================
-# rain_usv_perception - ROS2 Lyrical + CUDA 13.1 + PyTorch
+# lidar_detection - ROS2 Lyrical + CUDA 13.1 + PyTorch
 # =========================================================
 FROM osrf/ros:lyrical-desktop-full
 
@@ -97,22 +97,22 @@ RUN rm -rf /spconv/spconv/build /cumm/cumm/build
 # -----------------------------------------------------------
 # 9. OpenPCDet 설치 (KRISO 커스텀 fork)
 # -----------------------------------------------------------
-# OpenPCDet and the tracker are git submodules of rain_usv_perception (third_party/) -> clone --recursive
+# OpenPCDet and the tracker are git submodules of lidar_detection (third_party/) -> clone --recursive
 RUN mkdir -p /ros2_ws/src
 WORKDIR /ros2_ws/src
-RUN git clone --recursive -b ros-lyrical https://github.com/neporez/rain_usv_perception.git && \
-    cd rain_usv_perception/third_party/OpenPCDet && \
+RUN git clone --recursive -b ros-lyrical https://github.com/neporez/lidar_detection.git && \
+    cd lidar_detection/third_party/OpenPCDet && \
     pip3 install -e . --no-build-isolation --break-system-packages
 
 # -----------------------------------------------------------
-# 10. rain_usv_perception ROS2 워크스페이스
+# 10. lidar_detection ROS2 워크스페이스
 # -----------------------------------------------------------
 
 # 체크포인트(.pth)는 git에 없음 - 아래 중 하나로 반드시 추가할 것
 #   (a) docker/checkpoints/ 에 .pth 넣고 COPY로 포함 (아래 주석 해제)
 #   (b) 컨테이너 실행 후 docker cp로 주입
 # COPY checkpoints/voxelnext_kriso_real_epoch_80.pth \
-#      /ros2_ws/src/rain_usv_perception/lidar_perception_detection/lidar_perception_detection/cfgs/ckpt/
+#      /ros2_ws/src/lidar_detection/lidar_perception_detection/lidar_perception_detection/cfgs/ckpt/
 
 WORKDIR /ros2_ws
 RUN /bin/bash -c "source /opt/ros/lyrical/setup.bash && colcon build --symlink-install"

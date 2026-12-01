@@ -4,7 +4,7 @@
 환경 파일을 읽은 뒤 실행한다 (저장소 위치는 설치한 곳에 따라 다르다).
 
 ```bash
-source <저장소 경로>/env.sh        # 예: source ~/ros2_ws/src/lidar_detection/rain_usv_perception/env.sh
+source <저장소 경로>/env.sh        # 예: source ~/ros2_ws/src/lidar_detection/lidar_detection/env.sh
 ```
 `env.sh`는 ROS2, venv, 워크스페이스, CUDA 환경과 Fast DDS 프로파일(`FASTRTPS_DEFAULT_PROFILES_FILE`, 아래 "큰 점군 메시지" 참고)을
 설정한다. transport 종류와 `ROS_DOMAIN_ID`는 ROS2 기본값 그대로이므로 다른 모듈(라이다 드라이버, GNSS, 통합 소프트웨어)과 추가 설정

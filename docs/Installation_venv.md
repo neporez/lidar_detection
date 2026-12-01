@@ -21,9 +21,9 @@
 
 ```bash
 cd <워크스페이스>/src/<원하는 위치>                 # 저장소는 src/ 아래 어느 하위 폴더에 있어도 됩니다 (예: src/lidar_detection/)
-git clone --recursive -b ros-lyrical https://github.com/neporez/rain_usv_perception.git
-bash rain_usv_perception/docs/installation.sh          # sudo 1회(CUDA apt), 나머지는 사용자 권한
-source rain_usv_perception/env.sh                 # 이후 매 터미널에서: ROS2 + venv + 워크스페이스 + CUDA 환경
+git clone --recursive -b ros-lyrical https://github.com/neporez/lidar_detection.git
+bash lidar_detection/docs/installation.sh          # sudo 1회(CUDA apt), 나머지는 사용자 권한
+source lidar_detection/env.sh                 # 이후 매 터미널에서: ROS2 + venv + 워크스페이스 + CUDA 환경
 ```
 
 - 멱등(idempotent): 이미 된 단계는 건너뛰므로 중간에 끊겨도 다시 실행하면 됩니다.
@@ -158,15 +158,15 @@ OpenPCDet(KRISO fork)과 tracker는 `third_party/`의 git submodule입니다. **
 
 ```bash
 mkdir -p ~/ros2_ws/src && cd ~/ros2_ws/src
-git clone --recursive -b ros-lyrical https://github.com/neporez/rain_usv_perception.git
-# 이미 --recursive 없이 받았다면:  cd rain_usv_perception && git submodule update --init --recursive
+git clone --recursive -b ros-lyrical https://github.com/neporez/lidar_detection.git
+# 이미 --recursive 없이 받았다면:  cd lidar_detection && git submodule update --init --recursive
 ```
 
 OpenPCDet은 submodule 위치에서 venv에 설치합니다 (CUDA ops 컴파일, 수 분 소요).
 
 ```bash
 perception_env
-cd ~/ros2_ws/src/rain_usv_perception/third_party/OpenPCDet
+cd ~/ros2_ws/src/lidar_detection/third_party/OpenPCDet
 pip install -e . --no-build-isolation
 python -c "import pcdet; from pcdet.ops.iou3d_nms import iou3d_nms_cuda; print('pcdet ok')"
 ```
@@ -193,7 +193,7 @@ venv 폴더를 워크스페이스 안에 만들었다면 그 폴더에도 `COLCO
 - 설정: `lidar_perception_detection/lidar_perception_detection/cfgs/kriso_models/kriso_voxelnext_deploy.yaml`
   (추론 전용, 저장소에 포함). 학습 설정(OpenPCDet `tools/cfgs/kriso_models/kriso_voxelnext.yaml`)과 입력 범위·복셀
   크기·모델 구조가 같아야 하며, 체크포인트를 바꿀 때 함께 확인합니다.
-- 체크포인트(`.pth`)는 git에 없고 **GitHub Release**([v1.0.0](https://github.com/neporez/rain_usv_perception/releases/tag/v1.0.0))에 있습니다.
+- 체크포인트(`.pth`)는 git에 없고 **GitHub Release**([v1.0.0](https://github.com/neporez/lidar_detection/releases/tag/v1.0.0))에 있습니다.
   두 모델이 제공되며 설정 파일은 둘 다 `kriso_voxelnext_deploy.yaml`입니다.
 
   | 파일 | 학습 데이터 | 용도 |
@@ -202,11 +202,11 @@ venv 폴더를 워크스페이스 안에 만들었다면 그 폴더에도 `COLCO
   | `voxelnext_kriso_real_sim2000_epoch_80.pth` | 실측 2,551 + 가상 2,000 프레임 | 대형 선박(40 m 초과) 재현율 향상 버전 |
 
   ```bash
-  CKPT_DIR=~/ros2_ws/src/rain_usv_perception/lidar_perception_detection/lidar_perception_detection/cfgs/ckpt
+  CKPT_DIR=~/ros2_ws/src/lidar_detection/lidar_perception_detection/lidar_perception_detection/cfgs/ckpt
   cd $CKPT_DIR
-  wget https://github.com/neporez/rain_usv_perception/releases/download/v1.0.0/voxelnext_kriso_real_epoch_80.pth
-  wget https://github.com/neporez/rain_usv_perception/releases/download/v1.0.0/voxelnext_kriso_real_sim2000_epoch_80.pth   # 선택
-  wget https://github.com/neporez/rain_usv_perception/releases/download/v1.0.0/SHA256SUMS
+  wget https://github.com/neporez/lidar_detection/releases/download/v1.0.0/voxelnext_kriso_real_epoch_80.pth
+  wget https://github.com/neporez/lidar_detection/releases/download/v1.0.0/voxelnext_kriso_real_sim2000_epoch_80.pth   # 선택
+  wget https://github.com/neporez/lidar_detection/releases/download/v1.0.0/SHA256SUMS
   sha256sum -c SHA256SUMS --ignore-missing                 # OK 가 나와야 함
   ```
   다른 모델을 쓰려면 `lidar_perception_bringup/config/detection.yaml`의 `ckpt_path`를 바꿉니다.

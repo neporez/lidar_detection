@@ -81,12 +81,12 @@ lidar_perception_ros_lyrical
 
 ### 2-1. 저장소 clone (submodule 포함)
 
-OpenPCDet(KRISO fork)과 tracker는 `rain_usv_perception/third_party/`의 git submodule입니다. `--recursive`로 받습니다.
+OpenPCDet(KRISO fork)과 tracker는 `lidar_detection/third_party/`의 git submodule입니다. `--recursive`로 받습니다.
 
 ```bash
 mkdir -p ~/ros2_ws/src && cd ~/ros2_ws/src
-git clone --recursive -b ros-lyrical https://github.com/neporez/rain_usv_perception.git
-# 이미 받았다면:  cd rain_usv_perception && git submodule update --init --recursive
+git clone --recursive -b ros-lyrical https://github.com/neporez/lidar_detection.git
+# 이미 받았다면:  cd lidar_detection && git submodule update --init --recursive
 ```
 
 ### 2-2. CUDA Toolkit 설치
@@ -156,7 +156,7 @@ rm -rf "$HOME/cumm/cumm/build"
 ### 2-6. OpenPCDet 설치 (submodule 위치)
 
 ```bash
-cd ~/ros2_ws/src/rain_usv_perception/third_party/OpenPCDet
+cd ~/ros2_ws/src/lidar_detection/third_party/OpenPCDet
 pip install -e . --no-build-isolation
 ```
 
@@ -164,7 +164,7 @@ pip install -e . --no-build-isolation
 
 ## 3. 워크스페이스 빌드
 
-**주의:** `rain_usv_perception`은 `gnss_msgs/msg/Pose` 메시지 타입에
+**주의:** `lidar_detection`은 `gnss_msgs/msg/Pose` 메시지 타입에
 의존합니다. 워크스페이스에 `gnss_msgs`를 포함한 패키지가 미리 빌드되어 있어야 합니다.
 
 ### 3-1. 빌드 (저장소는 2-1에서 이미 clone 됨)
@@ -179,7 +179,7 @@ source install/setup.bash
 
 ## 4. Model checkpoints
 
-체크포인트(`.pth`)는 git에 없고 **GitHub Release**([v1.0.0](https://github.com/neporez/rain_usv_perception/releases/tag/v1.0.0))에 있습니다.
+체크포인트(`.pth`)는 git에 없고 **GitHub Release**([v1.0.0](https://github.com/neporez/lidar_detection/releases/tag/v1.0.0))에 있습니다.
 두 모델이 제공되며 설정 파일은 둘 다 `kriso_voxelnext_deploy.yaml`입니다.
 
 | 파일 | 학습 데이터 | 용도 |
@@ -188,11 +188,11 @@ source install/setup.bash
 | `voxelnext_kriso_real_sim2000_epoch_80.pth` | 실측 2,551 + 가상 2,000 프레임 | 대형 선박(40 m 초과) 재현율 향상 버전 |
 
 ```bash
-CKPT_DIR=~/ros2_ws/src/rain_usv_perception/lidar_perception_detection/lidar_perception_detection/cfgs/ckpt
+CKPT_DIR=~/ros2_ws/src/lidar_detection/lidar_perception_detection/lidar_perception_detection/cfgs/ckpt
 cd $CKPT_DIR
-wget https://github.com/neporez/rain_usv_perception/releases/download/v1.0.0/voxelnext_kriso_real_epoch_80.pth
-wget https://github.com/neporez/rain_usv_perception/releases/download/v1.0.0/voxelnext_kriso_real_sim2000_epoch_80.pth   # 선택
-wget https://github.com/neporez/rain_usv_perception/releases/download/v1.0.0/SHA256SUMS
+wget https://github.com/neporez/lidar_detection/releases/download/v1.0.0/voxelnext_kriso_real_epoch_80.pth
+wget https://github.com/neporez/lidar_detection/releases/download/v1.0.0/voxelnext_kriso_real_sim2000_epoch_80.pth   # 선택
+wget https://github.com/neporez/lidar_detection/releases/download/v1.0.0/SHA256SUMS
 sha256sum -c SHA256SUMS --ignore-missing                 # OK 가 나와야 함
 ```
 다른 모델을 쓰려면 `lidar_perception_bringup/config/detection.yaml`의 `ckpt_path`를 바꿉니다.

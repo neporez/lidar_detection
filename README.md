@@ -1,4 +1,4 @@
-# lidar_detection Package (rain_usv_perception)
+# lidar_detection (KRISO 라이다 기반 선박 탐지·추적 ROS2 패키지)
 
 ROS2 기반 라이다 포인트클라우드 객체 인식 및 추적 패키지
 

@@ -1,4 +1,4 @@
-# KRISO boat detector (VoxelNeXt, 9-DoF boxes) -- INFERENCE-ONLY config for rain_usv_perception.
+# KRISO boat detector (VoxelNeXt, 9-DoF boxes) -- INFERENCE-ONLY config for lidar_detection.
 # Self-contained: no _BASE_CONFIG_, no dataset paths / infos / gt-sampling / augmentation / optimizer.
 # Must stay identical to the training config (OpenPCDet tools/cfgs/kriso_models/kriso_voxelnext.yaml) in:
 #   POINT_CLOUD_RANGE, BOX_DOF, POINT_FEATURE_ENCODING, DATA_PROCESSOR (voxel size, points per voxel), MODEL.
