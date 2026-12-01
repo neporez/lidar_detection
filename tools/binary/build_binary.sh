@@ -35,7 +35,9 @@ DIST="$OUT/$NAME"; rm -rf "$DIST"; mkdir -p "$DIST/wheels"
 WS="$(mktemp -d /tmp/ld_binary_ws.XXXX)"; mkdir -p "$WS/src"; ln -s "$REPO" "$WS/src/lidar_detection"
 
 log "1/4 colcon build (compiled modules, XML launch only) -> $DIST/install"
-(cd "$WS" && LIDAR_DETECTION_BINARY=1 colcon build --install-base "$DIST/install" --build-base "$WS/build" \
+# underlay chain: only /opt/ros, so the shipped install/setup.bash does not try to source the build PC's workspace
+ROS_PREFIX="$(python -c 'import os; print([p for p in os.environ.get("AMENT_PREFIX_PATH", "").split(":") if p.startswith("/opt/ros/")][0])')"
+(cd "$WS" && COLCON_PREFIX_PATH="$ROS_PREFIX" AMENT_PREFIX_PATH="$ROS_PREFIX" CMAKE_PREFIX_PATH="$ROS_PREFIX" LIDAR_DETECTION_BINARY=1 colcon build --install-base "$DIST/install" --build-base "$WS/build" \
     --packages-up-to lidar_perception_bringup lidar_perception_detection lidar_perception_tracking lidar_perception_viz \
     --cmake-args -DLIDAR_DETECTION_BINARY=ON --event-handlers console_cohesion+ 2>&1 | tail -15)
 # no Python sources of our packages may remain in the install space (only __init__.py and the compiled modules)
