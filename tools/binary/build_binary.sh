@@ -52,7 +52,7 @@ python "$REPO/tools/binary/build_wheel.py" "$REPO/third_party/OpenPCDet" pcdet "
 
 if [ -n "$OFFLINE_WHEELS" ]; then
   log "2b/4 offline bundle: copying wheels from $OFFLINE_WHEELS"
-  ls "$OFFLINE_WHEELS"/torch-*.whl "$OFFLINE_WHEELS"/spconv-*.whl "$OFFLINE_WHEELS"/cumm-*.whl >/dev/null || { echo "[error] $OFFLINE_WHEELS must hold torch, cumm and spconv wheels (see docs/Installation_Binary.md)"; exit 1; }
+  ls "$OFFLINE_WHEELS"/torch-*.whl "$OFFLINE_WHEELS"/spconv*.whl "$OFFLINE_WHEELS"/cumm*.whl >/dev/null || { echo "[error] $OFFLINE_WHEELS must hold torch, cumm and spconv wheels (see docs/Installation_Binary.md)"; exit 1; }
   cp "$OFFLINE_WHEELS"/*.whl "$OFFLINE_WHEELS"/*.tar.gz "$DIST/wheels/" 2>/dev/null || true
   ls "$DIST/wheels" | wc -l | xargs echo "  wheels:"
 fi
