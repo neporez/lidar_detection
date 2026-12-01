@@ -17,7 +17,7 @@ ARCHES="${ARCHES:-7.5;8.0;8.6;8.9;9.0}"   # cumm 0.7.11 does not know sm 12.0 (R
 SRC_DIR="${SRC_DIR:-$HOME/.local/src}"
 TORCH_SPEC="${TORCH_SPEC:-torch==2.12.0 torchvision==0.27.0}"
 TORCH_INDEX="${TORCH_INDEX:-https://download.pytorch.org/whl/cu130}"
-PIP_DEPS="numpy==2.4.6 llvmlite==0.48.0 numba==0.66.0 tensorboardX==2.6.5 easydict==1.13 scikit-image tqdm==4.67.3 SharedArray==3.2.4 opencv-python pyquaternion pyyaml ouster-sdk pccm pybind11 ninja setuptools<80 wheel"
+PIP_DEPS="numpy==2.4.6 llvmlite==0.48.0 numba==0.66.0 tensorboardX==2.6.5 easydict==1.13 scikit-image tqdm==4.67.3 SharedArray==3.2.4 opencv-python pyquaternion pyyaml ouster-sdk==1.0.1 pccm pybind11 ninja setuptools<80 wheel"
 log() { printf '\n\033[1;34m[offline-wheels] %s\033[0m\n' "$*"; }
 log "1/3 torch + dependencies -> $W (download)"
 pip download --no-cache-dir -d "$W" $TORCH_SPEC --index-url "$TORCH_INDEX"
