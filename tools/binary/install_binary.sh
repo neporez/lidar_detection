@@ -58,6 +58,8 @@ export LD_LIBRARY_PATH=\$CUDA_HOME/lib64:\${LD_LIBRARY_PATH:-}
 export FASTDDS_DEFAULT_PROFILES_FILE=$HERE/install/lidar_perception_bringup/share/lidar_perception_bringup/config/fastdds_large_messages.xml
 export FASTRTPS_DEFAULT_PROFILES_FILE=\$FASTDDS_DEFAULT_PROFILES_FILE
 EOT
+set +u   # ROS 2 setup files reference unset variables
 source "$HERE/env.sh"
 ros2 pkg executables lidar_perception_detection | head -3
+set -u
 log "done. Every terminal:  source $HERE/env.sh   then  ros2 launch lidar_perception_bringup perception.launch.xml input:=packets"
