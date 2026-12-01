@@ -51,7 +51,7 @@ cat > "$HERE/env.sh" <<EOT
 source /opt/ros/$ROS_DISTRO/setup.bash
 source $VENV/bin/activate
 source $HERE/install/setup.bash
-export CUDA_HOME=$(grep -m1 '^export CUDA_HOME=' "$VENV/perception_env.sh" | cut -d= -f2)
+source $VENV/perception_env.sh      # CUDA_HOME, TORCH_CUDA_ARCH_LIST / CUMM_CUDA_ARCH_LIST (the arch list must stay the same between runs: spconv rebuilds its JIT library when it changes)
 export PATH=\$CUDA_HOME/bin:\$PATH
 export LD_LIBRARY_PATH=\$CUDA_HOME/lib64:\${LD_LIBRARY_PATH:-}
 # Fast DDS: large point clouds need the shared-memory profile on every publishing process (see docs)
