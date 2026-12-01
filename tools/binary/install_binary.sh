@@ -38,7 +38,7 @@ if ls "$HERE"/wheels/torch-*.whl >/dev/null 2>&1; then
   python -m pip install -q --no-index --find-links "$HERE/wheels" wheel "setuptools<80"
   pip install -q --no-index --find-links "$HERE/wheels" torch torchvision
   pip install -q --no-index --find-links "$HERE/wheels" numpy llvmlite numba tensorboardX easydict scikit-image tqdm SharedArray opencv-python pyquaternion pyyaml ouster-sdk pccm pybind11 ninja
-  pip install -q --no-index --find-links "$HERE/wheels" cumm spconv
+  pip install -q --no-index --find-links "$HERE/wheels" "$HERE"/wheels/cumm*.whl "$HERE"/wheels/spconv*.whl   # cumm-cuXXX / spconv-cuXXX (prebuilt CUDA cores)
   python -c "import torch, spconv.pytorch; print('torch', torch.__version__, 'cuda', torch.cuda.is_available())"
   # the CUDA runtime comes from the nvidia-* wheels; the loader finds them once torch is imported, env.sh adds them to LD_LIBRARY_PATH too
   NVLIB="$(python -c 'import os, nvidia; print(":".join(sorted(os.path.join(p, d, "lib") for p in nvidia.__path__ for d in os.listdir(p) if os.path.isdir(os.path.join(p, d, "lib")))))')"

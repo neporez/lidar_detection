@@ -23,11 +23,15 @@ log "1/3 torch + dependencies -> $W (download)"
 pip download --no-cache-dir -d "$W" $TORCH_SPEC --index-url "$TORCH_INDEX"
 pip download --no-cache-dir -d "$W" $PIP_DEPS
 log "2/3 cumm + spconv wheels for arches $ARCHES (clean source copies)"
-export CUMM_CUDA_ARCH_LIST="$ARCHES" TORCH_CUDA_ARCH_LIST="$ARCHES"
+# *_DISABLE_JIT=1 makes setup.py compile the CUDA core into the wheel (as the official cumm-cuXXX / spconv-cuXXX wheels are
+# built); without it the wheel is pure Python and compiles at first import, which needs nvcc on the target machine.
+CUDA_VER="${CUDA_VER:-$(nvcc --version | grep -o 'release [0-9.]*' | cut -d' ' -f2)}"
+export CUMM_CUDA_ARCH_LIST="$ARCHES" TORCH_CUDA_ARCH_LIST="$ARCHES" CUMM_CUDA_VERSION="$CUDA_VER" CUMM_DISABLE_JIT=1 SPCONV_DISABLE_JIT=1
 B="$(mktemp -d /tmp/offline_build.XXXX)"
 for p in cumm spconv; do
   [ -d "$SRC_DIR/$p" ] || { echo "[error] $SRC_DIR/$p missing (run docs/installation.sh first)"; exit 1; }
   cp -r "$SRC_DIR/$p" "$B/$p"; rm -rf "$B/$p/$p/build" "$B/$p/build" "$B/$p"/*.egg-info
+  sed -i 's/std="c++14"/std="c++17"/g' "$B/$p/setup.py"      # CUDA 13 libcu++ needs C++17 (same patch as docs/installation.sh applies to pccm)
   pip wheel --no-deps --no-build-isolation -w "$W" "$B/$p"
 done
 rm -rf "$B"
