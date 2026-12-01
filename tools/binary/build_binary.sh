@@ -35,8 +35,9 @@ log "1/4 colcon build (compiled modules, XML launch only) -> $DIST/install"
     --packages-up-to lidar_perception_bringup lidar_perception_detection lidar_perception_tracking lidar_perception_viz \
     --cmake-args -DLIDAR_DETECTION_BINARY=ON --event-handlers console_cohesion+ 2>&1 | tail -15)
 # no Python sources of our packages may remain in the install space (only __init__.py and the compiled modules)
-left="$(find "$DIST/install" -path '*/site-packages/lidar_perception_*' -name '*.py' ! -name '__init__.py' | wc -l)"
-[ "$left" = 0 ] || { find "$DIST/install" -path '*/site-packages/lidar_perception_*' -name '*.py' ! -name '__init__.py'; echo "[error] $left source files left in install/"; exit 1; }
+# (lidar_perception_interfaces/msg/_*.py are rosidl-GENERATED message classes, not sources: they stay)
+left="$(find "$DIST/install" \( -path '*/site-packages/lidar_perception_detection/*' -o -path '*/site-packages/lidar_perception_tracking/*' -o -path '*/site-packages/lidar_perception_viz/*' \) -name '*.py' ! -name '__init__.py' | wc -l)"
+[ "$left" = 0 ] || { find "$DIST/install" \( -path '*/site-packages/lidar_perception_detection/*' -o -path '*/site-packages/lidar_perception_tracking/*' -o -path '*/site-packages/lidar_perception_viz/*' \) -name '*.py' ! -name '__init__.py'; echo "[error] $left source files left in install/"; exit 1; }
 find "$DIST/install" -name 'cython_build' -prune -exec rm -rf {} + 2>/dev/null || true
 rm -rf "$REPO"/lidar_perception_*/cython_build "$REPO"/lidar_perception_*/build "$REPO"/lidar_perception_*/*.egg-info
 find "$REPO/lidar_perception_tracking" "$REPO/third_party/tracker_task" \( -name '*.cpython-*.so' -o -name '*.c' \) -delete
