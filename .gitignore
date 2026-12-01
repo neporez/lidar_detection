@@ -6,3 +6,8 @@ install/
 log/
 **/cfgs/ckpt/*.pth
 env.sh
+cython_build/
+*.cpython-*.so
+*.egg-info/
+dist/
+docs/doxygen/

@@ -1,0 +1,41 @@
+# Doxygen configuration of lidar_detection (run from the repository root:  doxygen docs/Doxyfile  -> docs/doxygen/html)
+PROJECT_NAME           = "lidar_detection"
+PROJECT_BRIEF          = "ROS 2 LiDAR point cloud ship detection (VoxelNeXt 9-DoF) and tracking pipeline"
+OUTPUT_LANGUAGE        = English
+OUTPUT_DIRECTORY       = docs/doxygen
+CREATE_SUBDIRS         = NO
+JAVADOC_AUTOBRIEF      = YES
+PYTHON_DOCSTRING       = YES
+EXTRACT_ALL            = YES
+EXTRACT_STATIC         = YES
+OPTIMIZE_OUTPUT_JAVA   = YES
+WARN_IF_UNDOCUMENTED   = YES
+WARN_NO_PARAMDOC       = YES
+INPUT                  = README.md \
+                         docs/Installation.md \
+                         docs/Usage.md \
+                         docs/Installation_venv.md \
+                         docs/Installation_Local.md \
+                         docs/Installation_Docker.md \
+                         docs/Installation_Binary.md \
+                         lidar_perception_detection/lidar_perception_detection \
+                         lidar_perception_tracking/lidar_perception_tracking \
+                         lidar_perception_viz/lidar_perception_viz \
+                         lidar_perception_bringup/launch \
+                         tools \
+                         tools/binary
+USE_MDFILE_AS_MAINPAGE = README.md
+FILE_PATTERNS          = *.py *.md
+RECURSIVE              = YES
+SOURCE_BROWSER         = YES
+INLINE_SOURCES         = NO
+STRIP_CODE_COMMENTS    = YES
+GENERATE_HTML          = YES
+GENERATE_LATEX         = NO
+GENERATE_TREEVIEW      = YES
+SEARCHENGINE           = YES
+SHOW_NAMESPACES        = NO
+EXAMPLE_PATH           = lidar_perception_interfaces/msg ros2_message_packages/detect_msgs/msg
+HAVE_DOT               = NO
+CLASS_GRAPH            = NO
+EXCLUDE_PATTERNS       = */__pycache__/* */cython_build/* */third_party/*

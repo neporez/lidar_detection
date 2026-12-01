@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<!--
+  detection_only.launch.xml : lidar_detection_node (+ ouster_packet_node when input:=packets). XML twin of detection_only.launch.py
+  for the compiled (binary) distribution. Arguments: input (pointcloud | packets), use_sim_time, ouster_metadata_path, pointcloud_qos
+  (auto | reliable | best_effort; auto = reliable with input:=packets, best_effort otherwise).
+-->
+<launch>
+  <arg name="input" default="pointcloud" description="'pointcloud' or 'packets'"/>
+  <arg name="use_sim_time" default="false"/>
+  <arg name="ouster_metadata_path" default="" description="Ouster metadata JSON; '' = packaged lidar_perception_detection/config/ouster_metadata.json (a latched /dev/lidar/metadata topic overrides it)"/>
+  <arg name="pointcloud_qos" default="auto" description="point cloud subscription QoS: auto | reliable | best_effort"/>
+  <let name="use_packets" value="$(eval '\'$(var input)\' == \'packets\'')"/>
+  <let name="qos_reliability" value="$(eval '\'reliable\' if (\'$(var pointcloud_qos)\' == \'reliable\' or (\'$(var pointcloud_qos)\' == \'auto\' and \'$(var input)\' == \'packets\')) else \'best_effort\'')"/>
+
+  <node pkg="lidar_perception_detection" exec="ouster_packet_node" name="ouster_packet_node" output="screen" if="$(var use_packets)">
+    <param from="$(find-pkg-share lidar_perception_bringup)/config/ouster_packets.yaml"/>
+    <param name="use_sim_time" value="$(var use_sim_time)"/>
+    <param name="metadata_path" value="$(var ouster_metadata_path)"/>
+  </node>
+  <node pkg="lidar_perception_detection" exec="lidar_detection_node" name="lidar_detection_node" output="screen">
+    <param from="$(find-pkg-share lidar_perception_bringup)/config/detection.yaml"/>
+    <param name="use_sim_time" value="$(var use_sim_time)"/>
+    <param name="pointcloud_qos_reliability" value="$(var qos_reliability)"/>
+  </node>
+</launch>

@@ -11,8 +11,15 @@ find_package(ament_cmake REQUIRED)
 # further dependencies manually.
 # find_package(<dependency> REQUIRED)
 
+# LIDAR_DETECTION_BINARY=ON (colcon build --cmake-args -DLIDAR_DETECTION_BINARY=ON): the compiled distribution installs only the
+# XML launch files (launch/*.launch.xml), no Python launch sources. Default OFF: everything in launch/ is installed as before.
+option(LIDAR_DETECTION_BINARY "install only the XML launch files (compiled distribution)" OFF)
+if(LIDAR_DETECTION_BINARY)
+  install(DIRECTORY launch DESTINATION share/${PROJECT_NAME} FILES_MATCHING PATTERN "*.launch.xml")
+else()
+  install(DIRECTORY launch DESTINATION share/${PROJECT_NAME})
+endif()
 install(DIRECTORY
-  launch
   config
   rviz2
   DESTINATION share/${PROJECT_NAME}

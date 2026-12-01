@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<!--
+  perception_viz.launch.xml : perception.launch.xml + marker_publisher_node + rviz2. XML twin of perception_viz.launch.py.
+  Same arguments as perception.launch.xml; with input:=packets (or pointcloud_qos:=reliable) RViz loads the reliable point cloud config.
+-->
+<launch>
+  <arg name="input" default="pointcloud"/>
+  <arg name="use_sim_time" default="false"/>
+  <arg name="ouster_metadata_path" default=""/>
+  <arg name="pointcloud_qos" default="auto"/>
+  <arg name="output_rate_hz" default="0.0"/>
+  <let name="reliable" value="$(eval '\'$(var pointcloud_qos)\' == \'reliable\' or (\'$(var pointcloud_qos)\' == \'auto\' and \'$(var input)\' == \'packets\')')"/>
+
+  <include file="$(find-pkg-share lidar_perception_bringup)/launch/perception.launch.xml">
+    <arg name="input" value="$(var input)"/>
+    <arg name="use_sim_time" value="$(var use_sim_time)"/>
+    <arg name="ouster_metadata_path" value="$(var ouster_metadata_path)"/>
+    <arg name="pointcloud_qos" value="$(var pointcloud_qos)"/>
+    <arg name="output_rate_hz" value="$(var output_rate_hz)"/>
+  </include>
+  <node pkg="lidar_perception_viz" exec="marker_publisher_node" name="marker_publisher_node" output="screen">
+    <param from="$(find-pkg-share lidar_perception_bringup)/config/viz.yaml"/>
+    <param name="use_sim_time" value="$(var use_sim_time)"/>
+  </node>
+  <node pkg="rviz2" exec="rviz2" name="rviz2" output="log" args="-d $(find-pkg-share lidar_perception_bringup)/rviz2/lidar_perception_viz_reliable.rviz" if="$(var reliable)"/>
+  <node pkg="rviz2" exec="rviz2" name="rviz2" output="log" args="-d $(find-pkg-share lidar_perception_bringup)/rviz2/lidar_perception_viz.rviz" unless="$(var reliable)"/>
+</launch>

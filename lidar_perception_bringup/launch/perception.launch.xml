@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<!--
+  perception.launch.xml : detection (+ packet node) + tracking. XML twin of perception.launch.py for the compiled distribution.
+  Arguments: input, use_sim_time, ouster_metadata_path, pointcloud_qos, output_rate_hz (ObjectsDetected publish rate limit in Hz,
+  0.0 = every frame; pass a float such as 2.0).
+-->
+<launch>
+  <arg name="input" default="pointcloud" description="'pointcloud' or 'packets'"/>
+  <arg name="use_sim_time" default="false"/>
+  <arg name="ouster_metadata_path" default=""/>
+  <arg name="pointcloud_qos" default="auto"/>
+  <arg name="output_rate_hz" default="0.0" description="/alg1/dl_pst_detection publish rate limit [Hz]; 0.0 = every frame"/>
+
+  <include file="$(find-pkg-share lidar_perception_bringup)/launch/detection_only.launch.xml">
+    <arg name="input" value="$(var input)"/>
+    <arg name="use_sim_time" value="$(var use_sim_time)"/>
+    <arg name="ouster_metadata_path" value="$(var ouster_metadata_path)"/>
+    <arg name="pointcloud_qos" value="$(var pointcloud_qos)"/>
+  </include>
+  <node pkg="lidar_perception_tracking" exec="lidar_tracking_node" name="lidar_tracking_node" output="screen">
+    <param from="$(find-pkg-share lidar_perception_bringup)/config/tracker.yaml"/>
+    <param name="use_sim_time" value="$(var use_sim_time)"/>
+    <param name="output_rate_hz" value="$(var output_rate_hz)"/>
+  </node>
+</launch>

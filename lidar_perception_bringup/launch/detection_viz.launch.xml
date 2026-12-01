@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<!--
+  detection_viz.launch.xml : detection_only.launch.xml + detection_marker_node + rviz2. XML twin of detection_viz.launch.py.
+  Arguments: input, use_sim_time, ouster_metadata_path, pointcloud_qos.
+-->
+<launch>
+  <arg name="input" default="pointcloud"/>
+  <arg name="use_sim_time" default="false"/>
+  <arg name="ouster_metadata_path" default=""/>
+  <arg name="pointcloud_qos" default="auto"/>
+  <let name="reliable" value="$(eval '\'$(var pointcloud_qos)\' == \'reliable\' or (\'$(var pointcloud_qos)\' == \'auto\' and \'$(var input)\' == \'packets\')')"/>
+
+  <include file="$(find-pkg-share lidar_perception_bringup)/launch/detection_only.launch.xml">
+    <arg name="input" value="$(var input)"/>
+    <arg name="use_sim_time" value="$(var use_sim_time)"/>
+    <arg name="ouster_metadata_path" value="$(var ouster_metadata_path)"/>
+    <arg name="pointcloud_qos" value="$(var pointcloud_qos)"/>
+  </include>
+  <node pkg="lidar_perception_viz" exec="detection_marker_node" name="detection_marker_node" output="screen">
+    <param from="$(find-pkg-share lidar_perception_bringup)/config/viz.yaml"/>
+    <param name="use_sim_time" value="$(var use_sim_time)"/>
+  </node>
+  <node pkg="rviz2" exec="rviz2" name="rviz2" output="log" args="-d $(find-pkg-share lidar_perception_bringup)/rviz2/lidar_perception_detection_viz_reliable.rviz" if="$(var reliable)"/>
+  <node pkg="rviz2" exec="rviz2" name="rviz2" output="log" args="-d $(find-pkg-share lidar_perception_bringup)/rviz2/lidar_perception_detection_viz.rviz" unless="$(var reliable)"/>
+</launch>

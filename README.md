@@ -113,3 +113,8 @@ ros2 launch lidar_perception_bringup perception.launch.py input:=packets output_
 각 디렉토리 내 `LICENSE` 파일을 참조.
 
 ---
+
+## 컴파일 배포판 (소스 없이 실행)
+
+`binary-release` 브랜치에는 노드 코드를 Cython으로 컴파일한 `.so` 모듈과 XML launch 파일만으로 실행하는 배포판을 만드는
+도구(`tools/binary/`)가 있습니다. 설치·실행·파라미터 변경 방법은 [docs/Installation_Binary.md](docs/Installation_Binary.md)를 보세요.

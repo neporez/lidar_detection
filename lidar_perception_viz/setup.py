@@ -1,6 +1,10 @@
+import os, sys
 from setuptools import find_packages, setup
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tools', 'binary'))
+from binary_build import binary_kwargs   # LIDAR_DETECTION_BINARY=1 -> Cython-compiled modules, no .py installed
 
 package_name = 'lidar_perception_viz'
+PKG_DIR = os.path.dirname(os.path.abspath(__file__))
 
 setup(
     name=package_name,
@@ -28,4 +32,5 @@ setup(
             'detection_marker_node = lidar_perception_viz.detection_marker_node:main',
         ],
     },
+    **binary_kwargs(PKG_DIR, package_name),
 )
