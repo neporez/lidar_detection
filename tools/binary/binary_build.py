@@ -43,5 +43,5 @@ def binary_kwargs(pkg_dir, package_name, keep_py=('__init__',)):
         def find_package_modules(self, package, package_dir):
             return [m for m in super().find_package_modules(package, package_dir) if m[1] in keep_py]
 
-    return dict(ext_modules=cythonize(exts, compiler_directives={'language_level': '3', 'embedsignature': True}, build_dir=os.path.join(pkg_dir, 'cython_build'), quiet=True),
+    return dict(ext_modules=cythonize(exts, compiler_directives={'language_level': '3', 'embedsignature': True}, build_dir='cython_build', quiet=True),
                 cmdclass={'build_py': build_py})
