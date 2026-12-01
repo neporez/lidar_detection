@@ -4,7 +4,9 @@
 #
 #   source <repo>/env.sh            # the venv with torch / spconv / pcdet (editable) of a working source install
 #   pip install cython              # once
-#   bash <repo>/tools/binary/build_binary.sh [out dir]      # default: <repo>/dist
+#   bash <repo>/tools/binary/build_binary.sh [out dir]      # default: <repo>/dist  (variant A: online installer)
+#   OFFLINE_WHEELS=<dir> bash <repo>/tools/binary/build_binary.sh [out dir]   # variant B: every wheel (torch, nvidia-*, cumm,
+#         spconv, deps) from <dir> is bundled -> no internet, no CUDA toolkit, no compiler needed on the target machine
 #
 # Result: <out>/lidar_detection_binary_<version>_<py>_<date>/ and the same as .tar.gz, containing
 #   install/        colcon install space of the 8 ROS 2 packages: message packages (C++/generated code), the three
@@ -26,7 +28,9 @@ python -c "import pcdet, torch, spconv" 2>/dev/null || { echo "source env.sh of 
 command -v colcon >/dev/null || { echo "colcon not found (source env.sh)"; exit 1; }
 PYTAG="cp$(python -c 'import sys; print("%d%d" % sys.version_info[:2])')"
 VER="$(git -C "$REPO" describe --tags --always 2>/dev/null || echo dev)"
+OFFLINE_WHEELS="${OFFLINE_WHEELS:-}"
 NAME="lidar_detection_binary_${VER}_${PYTAG}_$(date +%Y%m%d)"
+[ -n "$OFFLINE_WHEELS" ] && NAME="lidar_detection_binary_offline_${VER}_${PYTAG}_$(date +%Y%m%d)"
 DIST="$OUT/$NAME"; rm -rf "$DIST"; mkdir -p "$DIST/wheels"
 WS="$(mktemp -d /tmp/ld_binary_ws.XXXX)"; mkdir -p "$WS/src"; ln -s "$REPO" "$WS/src/lidar_detection"
 
@@ -46,11 +50,19 @@ ls "$DIST/install"
 log "2/4 pcdet wheel (compiled)"
 python "$REPO/tools/binary/build_wheel.py" "$REPO/third_party/OpenPCDet" pcdet "$DIST/wheels"
 
+if [ -n "$OFFLINE_WHEELS" ]; then
+  log "2b/4 offline bundle: copying wheels from $OFFLINE_WHEELS"
+  ls "$OFFLINE_WHEELS"/torch-*.whl "$OFFLINE_WHEELS"/spconv-*.whl "$OFFLINE_WHEELS"/cumm-*.whl >/dev/null || { echo "[error] $OFFLINE_WHEELS must hold torch, cumm and spconv wheels (see docs/Installation_Binary.md)"; exit 1; }
+  cp "$OFFLINE_WHEELS"/*.whl "$OFFLINE_WHEELS"/*.tar.gz "$DIST/wheels/" 2>/dev/null || true
+  ls "$DIST/wheels" | wc -l | xargs echo "  wheels:"
+fi
+
 log "3/4 docs, installer, version"
 cp "$REPO/tools/binary/install_binary.sh" "$DIST/"
 cp "$REPO/docs/Installation_Binary.md" "$DIST/README_BINARY.md"
 cp "$REPO/docs/installation.sh" "$DIST/wheels/.env_installer.sh"   # install_binary.sh reuses its environment stages
-printf 'lidar_detection %s\npython %s\nbuilt %s on %s\n' "$VER" "$PYTAG" "$(date -Is)" "$(hostname)" > "$DIST/VERSION"
+printf 'lidar_detection %s\npython %s\nvariant %s\nbuilt %s on %s\n' "$VER" "$PYTAG" "$([ -n "$OFFLINE_WHEELS" ] && echo offline || echo online)" "$(date -Is)" "$(hostname)" > "$DIST/VERSION"
+[ -n "$OFFLINE_WHEELS" ] && [ -f "$OFFLINE_WHEELS/ARCHES" ] && cp "$OFFLINE_WHEELS/ARCHES" "$DIST/wheels/ARCHES" || true
 
 log "4/4 archive"
 (cd "$OUT" && tar czf "$NAME.tar.gz" "$NAME")

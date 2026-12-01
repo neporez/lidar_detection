@@ -25,17 +25,38 @@ PYTAG="cp$(python3 -c 'import sys; print("%d%d" % sys.version_info[:2])')"
 WHEEL="$(ls "$HERE"/wheels/pcdet-*.whl | head -1)"
 case "$WHEEL" in *"$PYTAG"*) ;; *) die "this distribution was compiled for another Python version ($(basename "$WHEEL")); system python3 is $PYTAG" ;; esac
 
-# 1. environment: CUDA apt packages, venv, PyTorch, python deps, cumm + spconv -- stages 1-4 of the source installer,
-#    run with the repository checks / OpenPCDet / checkpoint / colcon stages disabled
-log "1/3 Python environment (venv $VENV): CUDA, PyTorch, spconv"
-BINARY_ENV_ONLY=1 VENV="$VENV" WS="$HERE" bash "$HERE/wheels/.env_installer.sh"
+# 1. environment
+if ls "$HERE"/wheels/torch-*.whl >/dev/null 2>&1; then
+  # OFFLINE variant: every wheel is in wheels/ (torch + nvidia CUDA runtime libraries, cumm, spconv, deps, pcdet):
+  # no internet, no CUDA toolkit, no compiler. Only python3 (+ venv module), the NVIDIA driver and ROS 2 are needed.
+  OFFLINE=1
+  log "1/3 Python environment (venv $VENV) from the bundled wheels (offline)"
+  command -v nvidia-smi >/dev/null || die "nvidia-smi not found: install the NVIDIA driver (>= 580 for CUDA 13) first"
+  python3 -c 'import venv' 2>/dev/null || die "python3-venv missing (sudo apt install python3-venv)"
+  [ -x "$VENV/bin/python" ] || python3 -m venv --system-site-packages "$VENV"
+  source "$VENV/bin/activate"
+  python -m pip install -q --no-index --find-links "$HERE/wheels" wheel "setuptools<80"
+  pip install -q --no-index --find-links "$HERE/wheels" torch torchvision
+  pip install -q --no-index --find-links "$HERE/wheels" numpy llvmlite numba tensorboardX easydict scikit-image tqdm SharedArray opencv-python pyquaternion pyyaml ouster-sdk pccm pybind11 ninja
+  pip install -q --no-index --find-links "$HERE/wheels" cumm spconv
+  python -c "import torch, spconv.pytorch; print('torch', torch.__version__, 'cuda', torch.cuda.is_available())"
+  # the CUDA runtime comes from the nvidia-* wheels; the loader finds them once torch is imported, env.sh adds them to LD_LIBRARY_PATH too
+  NVLIB="$(python -c 'import os, nvidia; print(":".join(sorted(os.path.join(p, d, "lib") for p in nvidia.__path__ for d in os.listdir(p) if os.path.isdir(os.path.join(p, d, "lib")))))')"
+  printf 'export CUDA_HOME=\nexport TORCH_CUDA_ARCH_LIST=""\nexport NVIDIA_PIP_LIBS=%s\n' "$NVLIB" > "$VENV/perception_env.sh"
+else
+  OFFLINE=0
+  # ONLINE variant: CUDA apt packages, venv, PyTorch, python deps, cumm + spconv -- stages 1-4 of the source installer,
+  # run with the repository checks / OpenPCDet / checkpoint / colcon stages disabled
+  log "1/3 Python environment (venv $VENV): CUDA, PyTorch, spconv"
+  BINARY_ENV_ONLY=1 VENV="$VENV" WS="$HERE" bash "$HERE/wheels/.env_installer.sh"
+fi
 
 # 2. OpenPCDet (compiled wheel) into the venv. CUDA must be on PATH / LD_LIBRARY_PATH here: spconv's prebuilt core library
 #    needs the CUDA runtime libraries, and if that import fails spconv falls back to a (long, nvcc-dependent) JIT rebuild.
 log "2/3 pcdet wheel"
 source "$VENV/bin/activate"
-source "$VENV/perception_env.sh"      # CUDA_HOME + arch, written by the environment stage
-export PATH="$CUDA_HOME/bin:$PATH" LD_LIBRARY_PATH="$CUDA_HOME/lib64:${LD_LIBRARY_PATH:-}"
+source "$VENV/perception_env.sh"      # CUDA_HOME + arch (online) / nvidia pip library dirs (offline), written by the environment stage
+if [ "$OFFLINE" = 1 ]; then export LD_LIBRARY_PATH="$NVIDIA_PIP_LIBS:${LD_LIBRARY_PATH:-}"; else export PATH="$CUDA_HOME/bin:$PATH" LD_LIBRARY_PATH="$CUDA_HOME/lib64:${LD_LIBRARY_PATH:-}"; fi
 pip uninstall -y -q pcdet 2>/dev/null || true
 pip install --no-cache-dir -q "$WHEEL"
 python -c "import pcdet, pcdet.models; print('pcdet', pcdet.__version__)"
@@ -51,9 +72,9 @@ cat > "$HERE/env.sh" <<EOT
 source /opt/ros/$ROS_DISTRO/setup.bash
 source $VENV/bin/activate
 source $HERE/install/setup.bash
-source $VENV/perception_env.sh      # CUDA_HOME, TORCH_CUDA_ARCH_LIST / CUMM_CUDA_ARCH_LIST (the arch list must stay the same between runs: spconv rebuilds its JIT library when it changes)
-export PATH=\$CUDA_HOME/bin:\$PATH
-export LD_LIBRARY_PATH=\$CUDA_HOME/lib64:\${LD_LIBRARY_PATH:-}
+source $VENV/perception_env.sh      # online: CUDA_HOME + arch list (keep it constant: spconv rebuilds its JIT library when it changes); offline: nvidia pip library dirs
+[ -n "\$CUDA_HOME" ] && export PATH=\$CUDA_HOME/bin:\$PATH LD_LIBRARY_PATH=\$CUDA_HOME/lib64:\${LD_LIBRARY_PATH:-}
+[ -n "\${NVIDIA_PIP_LIBS:-}" ] && export LD_LIBRARY_PATH=\$NVIDIA_PIP_LIBS:\${LD_LIBRARY_PATH:-}
 # Fast DDS: large point clouds need the shared-memory profile on every publishing process (see docs)
 export FASTDDS_DEFAULT_PROFILES_FILE=$HERE/install/lidar_perception_bringup/share/lidar_perception_bringup/config/fastdds_large_messages.xml
 export FASTRTPS_DEFAULT_PROFILES_FILE=\$FASTDDS_DEFAULT_PROFILES_FILE

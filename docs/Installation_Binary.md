@@ -27,6 +27,20 @@
 Ubuntu 26.04, 시스템 Python 3.14, NVIDIA RTX 40 계열(compute capability 8.9), 드라이버 580 이상, ROS 2 Lyrical. 파이썬
 런타임·PyTorch·spconv·CUDA는 `.so` 안에 들어 있지 않으므로 설치 스크립트가 소스 설치와 같은 방식으로 venv에 설치합니다.
 
+## 1-1. 두 가지 변형: 온라인판(A)과 오프라인판(B)
+
+| | A. 온라인판 `lidar_detection_binary_<...>.tar.gz` | B. 오프라인판 `lidar_detection_binary_offline_<...>.tar.gz` |
+|---|---|---|
+| 크기 | 약 130 MB | 약 3 GB |
+| 설치 중 인터넷 | 필요 (PyTorch 내려받기) | 불필요 |
+| 받는 PC에 필요한 것 | NVIDIA 드라이버, ROS 2, python3, CUDA 툴킷(스크립트가 apt로 설치, sudo) | NVIDIA 드라이버(580 이상), ROS 2, python3 + venv 모듈 |
+| CUDA 툴킷·컴파일러 | 필요 (spconv를 소스에서 빌드) | 불필요 (torch의 nvidia-* wheel이 CUDA 런타임을, cumm/spconv wheel이 컴파일된 커널을 포함) |
+| 설치 시간 | 30~60분 | 수 분 (wheel 복사 설치) |
+| GPU 범위 | 설치 시 PC의 GPU에 맞춰 빌드 | wheel을 만들 때 정한 범위 (`wheels/ARCHES`, 기본 RTX 20/30/40/50, A100, H100) |
+
+설치 명령과 실행 명령은 두 변형이 같습니다. `install_binary.sh`가 `wheels/`에 torch wheel이 있으면 오프라인 방식으로,
+없으면 온라인 방식으로 동작합니다.
+
 ## 2. 설치
 
 ```bash
@@ -80,6 +94,15 @@ yaml을 고친 뒤 노드를 다시 실행하면 적용됩니다. launch 인자(
 가능하며, 각 노드가 받는 파라미터 이름과 의미는 Doxygen 문서의 노드 설명에 있습니다.
 
 ## 5. 배포판 만들기 (개발자용)
+
+오프라인판(B)은 먼저 wheel 모음을 만든 뒤 `OFFLINE_WHEELS`로 지정합니다 (한 번 만들어 두면 재사용):
+
+```bash
+source env.sh
+bash tools/binary/make_offline_wheels.sh ~/offline_wheels        # torch 내려받기 + cumm/spconv fat wheel 빌드 (1~2시간)
+OFFLINE_WHEELS=~/offline_wheels bash tools/binary/build_binary.sh # -> dist/lidar_detection_binary_offline_<...>.tar.gz
+```
+
 
 소스 설치가 동작하는 PC(venv에 torch, spconv, pcdet(editable)이 있는 상태)에서:
 
