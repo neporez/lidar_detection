@@ -10,6 +10,8 @@ setup(
     name=package_name,
     version='0.0.0',
     packages=find_packages(exclude=['test']) + ['lidar_perception_tracking.tracker'],   # the tracker sub-package is a symlink to third_party/tracker_task/tracker
+    package_data={'lidar_perception_tracking.tracker': ['config/*.yaml']},   # tracker/config/multi_object_tracker.yaml (loaded at runtime; needed by non-symlink / compiled installs)
+    include_package_data=True,
     data_files=[
         ('share/ament_index/resource_index/packages',
             ['resource/' + package_name]),

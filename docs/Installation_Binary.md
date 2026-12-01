@@ -36,6 +36,8 @@ bash install_binary.sh            # sudo 1회 (CUDA apt 패키지), 나머지는
 source env.sh                     # 이후 매 터미널에서
 ```
 
+첫 실행 시 spconv가 CUDA 커널 라이브러리를 JIT 컴파일하느라 `import` 에 수 분이 걸릴 수 있습니다(한 번만; 이후에는 캐시 사용).
+
 `install_binary.sh`가 하는 일: (1) CUDA 13.1 최소 패키지 apt 설치, venv(`~/venv/lidar_detection`) 생성, PyTorch와 의존 패키지,
 cumm/spconv 빌드 — 소스 설치 스크립트 `docs/installation.sh`의 1~4단계를 그대로 재사용(`BINARY_ENV_ONLY=1`), (2) `wheels/`의
 pcdet wheel 설치, (3) `install/`의 실행 스크립트를 이 PC의 venv 파이썬으로 연결하고 `env.sh` 생성. CUDA가 이미 있으면
@@ -67,6 +69,7 @@ bag 재생 시험: 다른 터미널에서 `source env.sh` 후 `ros2 bag play <ba
 |---|---|
 | `install/lidar_perception_bringup/share/lidar_perception_bringup/config/detection.yaml` | 탐지 노드: 입력 토픽, 점수 임계값 `score_threshold`, 모델 설정 `model_config_path`, 체크포인트 `ckpt_path`, 출력 토픽, 점군 QoS |
 | `.../config/tracker.yaml` | 추적 노드: 포즈 토픽, 방위 규약, 연동 출력 주기 `output_rate_hz`, 추적기 파라미터 |
+| `install/lidar_perception_tracking/lib/python3.14/site-packages/lidar_perception_tracking/tracker/config/multi_object_tracker.yaml` | 추적기 내부 파라미터 (칼만 필터 공분산, 연관 게이트 등) |
 | `.../config/ouster_packets.yaml` | 패킷 변환 노드: 패킷 토픽, 메타데이터 경로, 시각 기준 |
 | `.../config/viz.yaml` | 시각화 노드 |
 | `install/lidar_perception_detection/lib/python3.14/site-packages/lidar_perception_detection/cfgs/kriso_models/kriso_voxelnext_deploy.yaml` | 모델 추론 설정: 복셀 크기, 입력 범위, NMS 임계값, 후처리 |
