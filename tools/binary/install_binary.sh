@@ -30,9 +30,12 @@ case "$WHEEL" in *"$PYTAG"*) ;; *) die "this distribution was compiled for anoth
 log "1/3 Python environment (venv $VENV): CUDA, PyTorch, spconv"
 BINARY_ENV_ONLY=1 VENV="$VENV" WS="$HERE" bash "$HERE/wheels/.env_installer.sh"
 
-# 2. OpenPCDet (compiled wheel) into the venv
+# 2. OpenPCDet (compiled wheel) into the venv. CUDA must be on PATH / LD_LIBRARY_PATH here: spconv's prebuilt core library
+#    needs the CUDA runtime libraries, and if that import fails spconv falls back to a (long, nvcc-dependent) JIT rebuild.
 log "2/3 pcdet wheel"
 source "$VENV/bin/activate"
+source "$VENV/perception_env.sh"      # CUDA_HOME + arch, written by the environment stage
+export PATH="$CUDA_HOME/bin:$PATH" LD_LIBRARY_PATH="$CUDA_HOME/lib64:${LD_LIBRARY_PATH:-}"
 pip uninstall -y -q pcdet 2>/dev/null || true
 pip install --no-cache-dir -q "$WHEEL"
 python -c "import pcdet, pcdet.models; print('pcdet', pcdet.__version__)"
