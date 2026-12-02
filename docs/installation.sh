@@ -170,7 +170,7 @@ python -c "import spconv.pytorch as s; print('spconv', s.__version__ if hasattr(
 ok "spconv ready"
 
 # ------------------------------------------------------------------------------------------------- 5. OpenPCDet
-if [ "$BIN" = 1 ]; then log "5/8 OpenPCDet: skipped (compiled wheel is installed by install_binary.sh)"; else
+if [ "$BIN" = 1 ]; then log "5/8 OpenPCDet: installed by install_binary.sh"; else
 log "5/8 OpenPCDet (submodule) -> venv"
 # (import torch first: the CUDA op links against torch's libc10.so, which only resolves once torch is loaded)
 if ! python -c "import torch, pcdet; from pcdet.ops.iou3d_nms import iou3d_nms_cuda" 2>/dev/null; then

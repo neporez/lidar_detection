@@ -60,7 +60,7 @@ fi
 
 # 2. OpenPCDet (compiled wheel) into the venv. CUDA must be on PATH / LD_LIBRARY_PATH here: spconv's prebuilt core library
 #    needs the CUDA runtime libraries, and if that import fails spconv falls back to a (long, nvcc-dependent) JIT rebuild.
-log "2/3 pcdet wheel"
+log "2/3 OpenPCDet (compiled)"
 source "$VENV/bin/activate"
 source "$VENV/perception_env.sh"      # CUDA_HOME + arch (online) / nvidia pip library dirs (offline), written by the environment stage
 if [ "$OFFLINE" = 1 ]; then export LD_LIBRARY_PATH="$NVIDIA_PIP_LIBS:${LD_LIBRARY_PATH:-}"; else export PATH="$CUDA_HOME/bin:$PATH" LD_LIBRARY_PATH="$CUDA_HOME/lib64:${LD_LIBRARY_PATH:-}"; fi

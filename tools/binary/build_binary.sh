@@ -62,6 +62,7 @@ fi
 
 log "3/4 docs, installer, version"
 cp "$REPO/tools/binary/install_binary.sh" "$DIST/"
+mkdir -p "$DIST/tools" && cp "$REPO/tools/replay_check.py" "$DIST/tools/"   # bag replay self-check (used in the manual)
 cp "$REPO/docs/Installation_Binary.md" "$DIST/README_BINARY.md"
 cp "$REPO/docs/installation.sh" "$DIST/wheels/.env_installer.sh"   # install_binary.sh reuses its environment stages
 printf 'lidar_detection %s\npython %s\nvariant %s\nbuilt %s on %s\n' "$VER" "$PYTAG" "$([ -n "$OFFLINE_WHEELS" ] && echo offline || echo online)" "$(date -Is)" "$(hostname)" > "$DIST/VERSION"
