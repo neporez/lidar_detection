@@ -8,7 +8,7 @@
 #   OFFLINE_WHEELS=<dir> bash <repo>/tools/binary/build_binary.sh [out dir]   # variant B: every wheel (torch, nvidia-*, cumm,
 #         spconv, deps) from <dir> is bundled -> no internet, no CUDA toolkit, no compiler needed on the target machine
 #
-# Result: <out>/lidar_detection_binary_<version>_<py>_<date>/ and the same as .tar.gz, containing
+# Result: <out>/lidar_detection_binary[_offline]/ and the same as .tar.gz (version / python / date in VERSION), containing
 #   install/        colcon install space of the 8 ROS 2 packages: message packages (C++/generated code), the three
 #                   Python packages as Cython-compiled .so modules (+ __init__.py, yaml, checkpoints), bringup with
 #                   the launch files (.launch.py and their .launch.xml twins), RViz configs, parameter yaml files
@@ -29,8 +29,9 @@ command -v colcon >/dev/null || { echo "colcon not found (source env.sh)"; exit 
 PYTAG="cp$(python -c 'import sys; print("%d%d" % sys.version_info[:2])')"
 VER="$(git -C "$REPO" describe --tags --always 2>/dev/null || echo dev)"
 OFFLINE_WHEELS="${OFFLINE_WHEELS:-}"
-NAME="lidar_detection_binary_${VER}_${PYTAG}_$(date +%Y%m%d)"
-[ -n "$OFFLINE_WHEELS" ] && NAME="lidar_detection_binary_offline_${VER}_${PYTAG}_$(date +%Y%m%d)"
+# short fixed names (version, python tag and date are recorded in VERSION inside the archive)
+NAME="lidar_detection_binary"
+[ -n "$OFFLINE_WHEELS" ] && NAME="lidar_detection_binary_offline"
 DIST="$OUT/$NAME"; rm -rf "$DIST"; mkdir -p "$DIST/wheels"
 WS="$(mktemp -d /tmp/ld_binary_ws.XXXX)"; mkdir -p "$WS/src"; ln -s "$REPO" "$WS/src/lidar_detection"
 

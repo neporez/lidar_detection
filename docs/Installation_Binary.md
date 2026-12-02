@@ -2,7 +2,7 @@
 
 소스코드 없이 실행하는 배포판입니다. 탐지·추적 노드는 컴파일된 모듈(`.so`)로 들어 있고, launch 파일과 파라미터 yaml은 소스판과 같습니다. 두 가지가 있습니다.
 
-| | 온라인판 `lidar_detection_binary_<...>.tar.gz` | 오프라인판 `lidar_detection_binary_offline_<...>.tar.gz` |
+| | 온라인판 `lidar_detection_binary.tar.gz` | 오프라인판 `lidar_detection_binary_offline.tar.gz` |
 |---|---|---|
 | 크기 | 약 130 MB | 약 3 GB |
 | 설치 중 인터넷 | 필요 | 불필요 |
@@ -13,8 +13,8 @@
 ## 1. 설치
 
 ```bash
-tar xzf lidar_detection_binary_offline_<...>.tar.gz
-cd lidar_detection_binary_offline_<...>
+tar xzf lidar_detection_binary_offline.tar.gz
+cd lidar_detection_binary_offline
 bash install_binary.sh
 ```
 

@@ -2,7 +2,7 @@
 # =====================================================================================================================
 # install_binary.sh -- install the COMPILED distribution of lidar_detection on Ubuntu 26.04 / ROS 2 Lyrical
 #
-#   tar xzf lidar_detection_binary_<...>.tar.gz && cd lidar_detection_binary_<...>
+#   tar xzf lidar_detection_binary_offline.tar.gz && cd lidar_detection_binary_offline
 #   bash install_binary.sh                 # sudo once (CUDA apt packages); the rest is user level
 #   source env.sh                          # in every terminal; then e.g.
 #   ros2 launch lidar_perception_bringup perception.launch.py input:=packets
@@ -23,7 +23,7 @@ VENV="${VENV:-$HOME/venv/lidar_detection}"
 log() { printf '\n\033[1;34m[install-binary] %s\033[0m\n' "$*"; }
 die() { printf '\033[1;31m[error] %s\033[0m\n' "$*" >&2; exit 1; }
 
-[ -d "$HERE/install" ] && [ -d "$HERE/wheels" ] || die "run this script inside the extracted lidar_detection_binary_* folder"
+[ -d "$HERE/install" ] && [ -d "$HERE/wheels" ] || die "run this script inside the extracted lidar_detection_binary folder"
 PYTAG="cp$(python3 -c 'import sys; print("%d%d" % sys.version_info[:2])')"
 WHEEL="$(ls "$HERE"/wheels/pcdet-*.whl | head -1)"
 case "$WHEEL" in *"$PYTAG"*) ;; *) die "this distribution was compiled for another Python version ($(basename "$WHEEL")); system python3 is $PYTAG" ;; esac
