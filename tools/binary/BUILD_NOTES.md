@@ -32,7 +32,7 @@ Ubuntu 26.04, 시스템 Python 3.14, NVIDIA RTX 40 계열(compute capability 8.9
 
 ## 1-1. 두 가지 변형: 온라인판(A)과 오프라인판(B)
 
-| | A. 온라인판 `lidar_detection_binary_<...>.tar.gz` | B. 오프라인판 `lidar_detection_binary_offline_<...>.tar.gz` |
+| | A. 온라인판 `lidar_detection_binary.tar.gz` | B. 오프라인판 `lidar_detection_binary_offline.tar.gz` |
 |---|---|---|
 | 크기 | 약 130 MB | 약 3 GB |
 | 설치 중 인터넷 | 필요 (PyTorch 내려받기) | 불필요 |
@@ -47,8 +47,8 @@ Ubuntu 26.04, 시스템 Python 3.14, NVIDIA RTX 40 계열(compute capability 8.9
 ## 2. 설치
 
 ```bash
-tar xzf lidar_detection_binary_<...>.tar.gz
-cd lidar_detection_binary_<...>
+tar xzf lidar_detection_binary.tar.gz
+cd lidar_detection_binary
 bash install_binary.sh            # sudo 1회 (CUDA apt 패키지), 나머지는 사용자 권한. 약 30-60분 (PyTorch 내려받기, spconv 빌드)
 source env.sh                     # 이후 매 터미널에서
 ```
@@ -103,7 +103,7 @@ yaml을 고친 뒤 노드를 다시 실행하면 적용됩니다. launch 인자(
 ```bash
 source env.sh
 bash tools/binary/make_offline_wheels.sh ~/offline_wheels        # torch 내려받기 + cumm/spconv fat wheel 빌드 (1~2시간)
-OFFLINE_WHEELS=~/offline_wheels bash tools/binary/build_binary.sh # -> dist/lidar_detection_binary_offline_<...>.tar.gz
+OFFLINE_WHEELS=~/offline_wheels bash tools/binary/build_binary.sh # -> dist/lidar_detection_binary_offline.tar.gz
 ```
 
 
@@ -112,7 +112,7 @@ OFFLINE_WHEELS=~/offline_wheels bash tools/binary/build_binary.sh # -> dist/lida
 ```bash
 cd <저장소>; git checkout binary-release
 source env.sh; pip install cython
-bash tools/binary/build_binary.sh            # 결과: dist/lidar_detection_binary_<...>.tar.gz
+bash tools/binary/build_binary.sh            # 결과: dist/lidar_detection_binary.tar.gz
 ```
 
 `build_binary.sh`는 (1) 환경 변수 `LIDAR_DETECTION_BINARY=1`로 colcon 빌드 — 세 파이썬 패키지의 `setup.py`가 이 변수를 보고
