@@ -1,25 +1,21 @@
 # 컴파일 배포판 설치 및 실행
 
-소스코드 없이 실행하는 배포판입니다. 탐지·추적 노드는 컴파일된 모듈(`.so`)로 들어 있고, launch 파일과 파라미터 yaml은 소스판과 같습니다. 두 가지가 있습니다.
+소스코드 없이 실행하는 배포판 `lidar_detection_binary.tar.gz` 입니다. 탐지·추적·시각화 노드는 컴파일된 모듈(`.so`)로 들어 있고,
+launch 파일과 파라미터 yaml, 학습 모델 2종은 소스판과 같습니다.
 
-| | 온라인판 `lidar_detection_binary.tar.gz` | 오프라인판 `lidar_detection_binary_offline.tar.gz` |
-|---|---|---|
-| 크기 | 약 130 MB | 약 3 GB |
-| 설치 중 인터넷 | 필요 | 불필요 |
-| 받는 PC에 필요한 것 | Ubuntu 26.04, ROS 2 Lyrical, NVIDIA 드라이버 580 이상, python3-venv (CUDA 툴킷은 스크립트가 apt로 설치, sudo 1회) | Ubuntu 26.04, ROS 2 Lyrical, NVIDIA 드라이버 580 이상, python3-venv |
-| GPU | 설치 PC의 GPU에 맞춰 빌드 | RTX 20/30/40, A100, H100 |
-| 설치 시간 | 30~60분 | 수 분 |
+받는 PC에 필요한 것: Ubuntu 26.04, ROS 2 Lyrical, NVIDIA 드라이버 580 이상, 인터넷 연결 (PyTorch 등 내려받기), sudo 권한 (CUDA 설치 1회).
 
 ## 1. 설치
 
 ```bash
-tar xzf lidar_detection_binary_offline.tar.gz
-cd lidar_detection_binary_offline
-bash install_binary.sh
+tar xzf lidar_detection_binary.tar.gz
+cd lidar_detection_binary
+bash install_binary.sh        # 30~60분. sudo 비밀번호를 한 번 묻고(CUDA), 나머지는 사용자 권한으로 진행
 ```
 
-venv는 `~/venv/lidar_detection`에 만들어집니다. 다른 위치를 쓰려면 `VENV=/경로 bash install_binary.sh`. 설치가 끝나면 폴더 안에
-`env.sh`가 생기고, 더 이상 필요 없는 `wheels/` 폴더(약 3 GB)는 자동으로 지워집니다 (`KEEP_WHEELS=1`로 보존 가능).
+설치 스크립트는 CUDA 13.1을 apt로 설치하고, `~/venv/lidar_detection`에 파이썬 가상 환경을 만들어 PyTorch와 추론에 필요한
+패키지를 설치한 뒤, 폴더 안에 `env.sh`를 만듭니다. 중간에 끊겨도 다시 실행하면 이어서 진행합니다. venv 위치를 바꾸려면
+`VENV=/경로 bash install_binary.sh`, CUDA가 이미 설치된 PC에서는 `SKIP_APT=1 bash install_binary.sh`.
 
 ## 2. 실행
 
@@ -52,9 +48,8 @@ EXISTING_WS=~/ros2_ws bash install_binary.sh
 ```
 
 스크립트가 (1) 그 워크스페이스에 이미 있는 메시지 패키지(detect_msgs, gnss_msgs, ouster_sensor_msgs 등)는 배포판의 복사본을
-`install/_not_used/`로 치워 기존 것을 쓰게 하고 — 메시지 정의(.msg)가 다르면 경고를 출력 — (2) `env.sh`가 기존 워크스페이스를
-먼저 source 한 뒤 배포판을 source 하도록 만듭니다. 이후 실행 방법은 같습니다 (`source env.sh` → `ros2 launch ...`). 같은 내용의 XML launch 파일(`*.launch.xml`)도 함께 들어 있습니다.
-기존 워크스페이스는 수정하지 않습니다.
+`install/_not_used/`로 치워 기존 것을 쓰게 하고 — 메시지 정의가 다르면 경고를 출력 — (2) `env.sh`가 기존 워크스페이스를 먼저
+source 한 뒤 배포판을 source 하도록 만듭니다. 이후 실행 방법은 같습니다. 기존 워크스페이스는 수정하지 않습니다.
 
 ## 3. 파라미터 수정
 

@@ -2,7 +2,7 @@
 # =====================================================================================================================
 # install_binary.sh -- install the COMPILED distribution of lidar_detection on Ubuntu 26.04 / ROS 2 Lyrical
 #
-#   tar xzf lidar_detection_binary_offline.tar.gz && cd lidar_detection_binary_offline
+#   tar xzf lidar_detection_binary.tar.gz && cd lidar_detection_binary        (or lidar_detection_binary_offline)
 #   bash install_binary.sh                 # sudo once (CUDA apt packages); the rest is user level
 #   source env.sh                          # in every terminal; then e.g.
 #   ros2 launch lidar_perception_bringup perception.launch.py input:=packets
@@ -108,5 +108,5 @@ source "$HERE/env.sh"
 ros2 pkg executables lidar_perception_detection | head -3
 set -u
 # the wheels are copied into the venv by pip; they are not needed any more (KEEP_WHEELS=1 keeps them, e.g. to install a second venv)
-if [ "${KEEP_WHEELS:-0}" != 1 ]; then rm -rf "$HERE/wheels"; echo "[note] wheels/ removed after installation (KEEP_WHEELS=1 to keep)"; fi
+if [ "${KEEP_WHEELS:-0}" != 1 ]; then rm -rf "$HERE/wheels"; fi   # installed into the venv; KEEP_WHEELS=1 keeps the directory
 log "done. Every terminal:  source $HERE/env.sh   then  ros2 launch lidar_perception_bringup perception.launch.py input:=packets"
