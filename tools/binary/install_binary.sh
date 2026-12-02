@@ -5,7 +5,7 @@
 #   tar xzf lidar_detection_binary_<...>.tar.gz && cd lidar_detection_binary_<...>
 #   bash install_binary.sh                 # sudo once (CUDA apt packages); the rest is user level
 #   source env.sh                          # in every terminal; then e.g.
-#   ros2 launch lidar_perception_bringup perception.launch.xml input:=packets
+#   ros2 launch lidar_perception_bringup perception.launch.py input:=packets
 #
 # No source code of the perception packages is needed or installed: the ROS 2 packages come as a prebuilt install
 # space (install/) with Cython-compiled modules, OpenPCDet comes as a compiled wheel (wheels/). The Python runtime,
@@ -81,7 +81,7 @@ if [ -n "$EXISTING_WS" ]; then
     other="$(ros2 pkg prefix "$pkg" 2>/dev/null || true)"
     [ -n "$other" ] || continue
     # compare the message definitions: a different definition on the existing side is a real conflict
-    ours="$(cat "$d"/share/"$pkg"/msg/*.msg 2>/dev/null | sha256sum | cut -c1-12)"; theirs="$(cat "$other"/share/"$pkg"/msg/*.msg 2>/dev/null | sha256sum | cut -c1-12)"
+    ours="$(cat "$d"/share/"$pkg"/msg/*.idl 2>/dev/null | sha256sum | cut -c1-12)"; theirs="$(cat "$other"/share/"$pkg"/msg/*.idl 2>/dev/null | sha256sum | cut -c1-12)"   # rosidl installs the definitions as .idl
     if [ "$ours" = "$theirs" ]; then echo "[note] $pkg already provided by $other (same message definitions) -> using the existing one"
     else echo "[WARN] $pkg already provided by $other but its message definitions DIFFER from ours -> using the existing one; check that the fields our nodes publish still exist"; fi
     rm -rf "$HERE/install/_not_used/$pkg"; mv "$d" "$HERE/install/_not_used/"
@@ -107,4 +107,6 @@ set +u   # ROS 2 setup files reference unset variables
 source "$HERE/env.sh"
 ros2 pkg executables lidar_perception_detection | head -3
 set -u
-log "done. Every terminal:  source $HERE/env.sh   then  ros2 launch lidar_perception_bringup perception.launch.xml input:=packets"
+# the wheels are copied into the venv by pip; they are not needed any more (KEEP_WHEELS=1 keeps them, e.g. to install a second venv)
+if [ "${KEEP_WHEELS:-0}" != 1 ]; then rm -rf "$HERE/wheels"; echo "[note] wheels/ removed after installation (KEEP_WHEELS=1 to keep)"; fi
+log "done. Every terminal:  source $HERE/env.sh   then  ros2 launch lidar_perception_bringup perception.launch.py input:=packets"

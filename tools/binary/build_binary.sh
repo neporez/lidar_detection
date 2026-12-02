@@ -11,7 +11,7 @@
 # Result: <out>/lidar_detection_binary_<version>_<py>_<date>/ and the same as .tar.gz, containing
 #   install/        colcon install space of the 8 ROS 2 packages: message packages (C++/generated code), the three
 #                   Python packages as Cython-compiled .so modules (+ __init__.py, yaml, checkpoints), bringup with
-#                   XML launch files only, RViz configs, parameter yaml files
+#                   the launch files (.launch.py and their .launch.xml twins), RViz configs, parameter yaml files
 #   wheels/         pcdet-<ver>-cp3XX-linux_x86_64.whl (OpenPCDet fork, compiled; CUDA ops included)
 #   install_binary.sh, README_BINARY.md (from docs/Installation_Binary.md), VERSION
 # Everything is built for the running interpreter (same Python minor version and GPU architecture are required on the
@@ -39,7 +39,7 @@ log "1/4 colcon build (compiled modules, XML launch only) -> $DIST/install"
 ROS_PREFIX="$(python -c 'import os; print([p for p in os.environ.get("AMENT_PREFIX_PATH", "").split(":") if p.startswith("/opt/ros/")][0])')"
 (cd "$WS" && COLCON_PREFIX_PATH="$ROS_PREFIX" AMENT_PREFIX_PATH="$ROS_PREFIX" CMAKE_PREFIX_PATH="$ROS_PREFIX" LIDAR_DETECTION_BINARY=1 colcon build --install-base "$DIST/install" --build-base "$WS/build" \
     --packages-up-to lidar_perception_bringup lidar_perception_detection lidar_perception_tracking lidar_perception_viz \
-    --cmake-args -DLIDAR_DETECTION_BINARY=ON --event-handlers console_cohesion+ 2>&1 | tail -15)
+    --event-handlers console_cohesion+ 2>&1 | tail -15)
 # no Python sources of our packages may remain in the install space (only __init__.py and the compiled modules)
 # (lidar_perception_interfaces/msg/_*.py are rosidl-GENERATED message classes, not sources: they stay)
 left="$(find "$DIST/install" \( -path '*/site-packages/lidar_perception_detection/*' -o -path '*/site-packages/lidar_perception_tracking/*' -o -path '*/site-packages/lidar_perception_viz/*' \) -name '*.py' ! -name '__init__.py' | wc -l)"
