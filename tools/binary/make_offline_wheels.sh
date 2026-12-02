@@ -22,6 +22,9 @@ log() { printf '\n\033[1;34m[offline-wheels] %s\033[0m\n' "$*"; }
 log "1/3 torch + dependencies -> $W (download)"
 pip download --no-cache-dir -d "$W" $TORCH_SPEC --index-url "$TORCH_INDEX"
 pip download --no-cache-dir -d "$W" $PIP_DEPS
+# nvrtc of the toolkit version cumm/spconv are built with (torch's own nvrtc wheel is usually one minor version older)
+CUDA_VER="${CUDA_VER:-$(nvcc --version | grep -o 'release [0-9.]*' | cut -d' ' -f2)}"
+pip download --no-cache-dir --no-deps -d "$W" "nvidia-cuda-nvrtc==${CUDA_VER}.*"
 log "2/3 cumm + spconv wheels for arches $ARCHES (clean source copies)"
 # *_DISABLE_JIT=1 makes setup.py compile the CUDA core into the wheel (as the official cumm-cuXXX / spconv-cuXXX wheels are
 # built); without it the wheel is pure Python and compiles at first import, which needs nvcc on the target machine.

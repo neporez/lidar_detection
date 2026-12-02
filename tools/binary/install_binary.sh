@@ -37,6 +37,10 @@ if ls "$HERE"/wheels/torch-*.whl >/dev/null 2>&1; then
   source "$VENV/bin/activate"
   python -m pip install -q --no-index --find-links "$HERE/wheels" wheel "setuptools<80"
   pip install -q --no-index --find-links "$HERE/wheels" torch torchvision
+  # cumm / spconv were built against the full CUDA toolkit (e.g. 13.1) and link libnvrtc-builtins.so.<that version>; the nvrtc wheel
+  # torch pulls in may be older (13.0) -> install the matching nvrtc wheel on top (newest nvidia_cuda_nvrtc wheel in wheels/)
+  NVRTC="$(ls "$HERE"/wheels/nvidia_cuda_nvrtc-*.whl 2>/dev/null | sort -V | tail -1)"
+  [ -n "$NVRTC" ] && pip install -q --no-deps "$NVRTC"
   pip install -q --no-index --find-links "$HERE/wheels" numpy llvmlite numba tensorboardX easydict scikit-image tqdm SharedArray opencv-python pyquaternion pyyaml ouster-sdk pccm pybind11 ninja
   pip install -q --no-index --find-links "$HERE/wheels" "$HERE"/wheels/cumm*.whl "$HERE"/wheels/spconv*.whl   # cumm-cuXXX / spconv-cuXXX (prebuilt CUDA cores)
   python -c "import torch, spconv.pytorch; print('torch', torch.__version__, 'cuda', torch.cuda.is_available())"

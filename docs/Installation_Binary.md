@@ -34,7 +34,7 @@ Ubuntu 26.04, 시스템 Python 3.14, NVIDIA RTX 40 계열(compute capability 8.9
 | 크기 | 약 130 MB | 약 3 GB |
 | 설치 중 인터넷 | 필요 (PyTorch 내려받기) | 불필요 |
 | 받는 PC에 필요한 것 | NVIDIA 드라이버, ROS 2, python3, CUDA 툴킷(스크립트가 apt로 설치, sudo) | NVIDIA 드라이버(580 이상), ROS 2, python3 + venv 모듈 |
-| CUDA 툴킷·컴파일러 | 필요 (spconv를 소스에서 빌드) | 불필요 (torch의 nvidia-* wheel이 CUDA 런타임을, cumm/spconv wheel이 컴파일된 커널을 포함) |
+| CUDA 툴킷·컴파일러 | 필요 (spconv를 소스에서 빌드) | 불필요 (torch의 nvidia-* wheel이 CUDA 런타임을, cumm/spconv wheel이 컴파일된 커널을, 동봉한 nvidia-cuda-nvrtc wheel이 빌드 당시 툴킷 버전의 NVRTC를 제공) |
 | 설치 시간 | 30~60분 | 수 분 (wheel 복사 설치) |
 | GPU 범위 | 설치 시 PC의 GPU에 맞춰 빌드 | wheel을 만들 때 정한 범위 (`wheels/ARCHES`, 기본 RTX 20/30/40, A100, H100; RTX 50은 cumm 0.7.11 미지원) |
 
