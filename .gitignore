@@ -6,3 +6,4 @@ install/
 log/
 **/cfgs/ckpt/*.pth
 env.sh
+docs/doxygen/
