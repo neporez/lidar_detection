@@ -22,8 +22,7 @@ INPUT                  = README.md \
                          lidar_perception_tracking/lidar_perception_tracking \
                          lidar_perception_viz/lidar_perception_viz \
                          lidar_perception_bringup/launch \
-                         tools \
-                         tools/binary
+                         tools
 USE_MDFILE_AS_MAINPAGE = README.md
 FILE_PATTERNS          = *.py *.md
 RECURSIVE              = YES
@@ -38,4 +37,4 @@ SHOW_NAMESPACES        = NO
 EXAMPLE_PATH           = lidar_perception_interfaces/msg ros2_message_packages/detect_msgs/msg
 HAVE_DOT               = NO
 CLASS_GRAPH            = NO
-EXCLUDE_PATTERNS       = */__pycache__/* */cython_build/* */third_party/*
+EXCLUDE_PATTERNS       = */__pycache__/* */cython_build/* */third_party/* */tools/binary/*
