@@ -44,14 +44,18 @@ ros2 launch lidar_perception_bringup detection_viz.launch.xml                   
 bag으로 시험할 때는 다른 터미널에서 `source env.sh` 후 `ros2 bag play <bag> --loop`. 동작 확인은 `ros2 topic hz /detection/objects`
 (10 Hz이면 정상).
 
-기존 ROS 2 워크스페이스와 함께 쓰려면 `env.sh` 대신 아래 순서로 source 합니다.
+## 2-1. 기존 ROS 2 워크스페이스가 있는 PC에 설치할 때
+
+설치할 때 기존 워크스페이스를 알려 주면 됩니다.
 
 ```bash
-source /opt/ros/lyrical/setup.bash
-source ~/ros2_ws/install/setup.bash
-source ~/venv/lidar_detection/bin/activate
-source <배포판 폴더>/install/setup.bash
+EXISTING_WS=~/ros2_ws bash install_binary.sh
 ```
+
+스크립트가 (1) 그 워크스페이스에 이미 있는 메시지 패키지(detect_msgs, gnss_msgs, ouster_sensor_msgs 등)는 배포판의 복사본을
+`install/_not_used/`로 치워 기존 것을 쓰게 하고 — 메시지 정의(.msg)가 다르면 경고를 출력 — (2) `env.sh`가 기존 워크스페이스를
+먼저 source 한 뒤 배포판을 source 하도록 만듭니다. 이후 실행 방법은 같습니다 (`source env.sh` → `ros2 launch ...`).
+기존 워크스페이스는 수정하지 않습니다.
 
 ## 3. 파라미터 수정
 
