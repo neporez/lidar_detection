@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 설치하기.sh -- 파일 관리자에서 오른쪽 클릭 -> "프로그램으로 실행(Run as a Program)" 하거나, 터미널에서 bash 설치하기.sh
+# install.sh -- 터미널에서 bash install.sh (파일 관리자: 오른쪽 클릭 -> "프로그램으로 실행")
 # 터미널 창을 열어 .lidar_detection/install_binary.sh 를 실행한다 (sudo 비밀번호 입력과 진행 상황을 볼 수 있도록).
 cd "$(dirname "$(readlink -f "$0")")"
 CMD='bash .lidar_detection/launcher.sh install'

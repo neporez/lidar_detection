@@ -13,7 +13,7 @@
 #                   Python packages as Cython-compiled .so modules (+ __init__.py, yaml, checkpoints), bringup with
 #                   the launch files (.launch.py and their .launch.xml twins), RViz configs, parameter yaml files
 #   wheels/         pcdet-<ver>-cp3XX-linux_x86_64.whl (OpenPCDet fork, compiled; CUDA ops included)
-#   설치하기.sh, 실행 방법.txt, and .lidar_detection/ (hidden: install_binary.sh, launcher.sh, wheels/, tools/replay_check.py, VERSION)
+#   install.sh, 실행방법을 읽어주세요.txt, and .lidar_detection/ (hidden: install_binary.sh, launcher.sh, wheels/, tools/replay_check.py, VERSION)
 # Everything is built for the running interpreter (same Python minor version and GPU architecture are required on the
 # target machine; Ubuntu 26.04 / Python 3.14 / sm 8.9 for the KRISO deployment PC).
 # =====================================================================================================================
@@ -66,8 +66,8 @@ mkdir -p "$INT/tools" && cp "$REPO/tools/replay_check.py" "$INT/tools/"   # bag 
 cp "$REPO/docs/installation.sh" "$INT/wheels/.env_installer.sh"   # install_binary.sh reuses its environment stages
 printf 'lidar_detection %s\npython %s\nvariant %s\nbuilt %s on %s\n' "$VER" "$PYTAG" "$([ -n "$OFFLINE_WHEELS" ] && echo offline || echo online)" "$(date -Is)" "$(hostname)" > "$INT/VERSION"
 [ -n "$OFFLINE_WHEELS" ] && [ -f "$OFFLINE_WHEELS/ARCHES" ] && cp "$OFFLINE_WHEELS/ARCHES" "$INT/wheels/ARCHES" || true
-cp "$REPO/tools/binary/설치하기.sh" "$DIST/"; chmod +x "$DIST/설치하기.sh"        # file manager: right-click -> "Run as a Program" (opens a terminal); GNOME 43+ no longer launches .desktop files from folders
-cp "$REPO/tools/binary/실행_방법.txt" "$DIST/실행 방법.txt"                                  # the only text file the user sees
+cp "$REPO/tools/binary/install.sh" "$DIST/"; chmod +x "$DIST/install.sh"        # file manager: right-click -> "Run as a Program" (opens a terminal); GNOME 43+ no longer launches .desktop files from folders
+cp "$REPO/tools/binary/실행방법을_읽어주세요.txt" "$DIST/실행방법을 읽어주세요.txt"                                  # the only text file the user sees
 
 log "4/4 archive"
 (cd "$OUT" && tar czf "$NAME.tar.gz" "$NAME")

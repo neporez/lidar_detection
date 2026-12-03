@@ -1,0 +1,21 @@
+설치
+----
+  bash install.sh
+
+
+실행 방법
+---------
+  (매 터미널에서 먼저)  source env.sh
+
+  ros2 launch lidar_perception_bringup perception_viz.launch.py input:=packets    # 탐지 + 추적 + RViz, Ouster 원시 패킷 입력
+  ros2 launch lidar_perception_bringup perception.launch.py                       # 탐지 + 추적, PointCloud2 입력
+  ros2 launch lidar_perception_bringup detection_viz.launch.py                    # 탐지 + RViz
+  ros2 launch lidar_perception_bringup detection_only.launch.py input:=packets    # 탐지만
+
+
+파라미터 변경
+-------------
+  install/lidar_perception_bringup/share/lidar_perception_bringup/config/ 의 yaml 파일을 고친 뒤 다시 실행합니다.
+
+  detection.yaml   탐지: 입력·출력 토픽, 점수 임계값 score_threshold, 체크포인트 ckpt_path
+  tracker.yaml     추적: 자선 포즈 토픽 gnss_topic, 연동 출력 주기 output_rate_hz
