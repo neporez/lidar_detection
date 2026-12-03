@@ -13,7 +13,7 @@
 #                   Python packages as Cython-compiled .so modules (+ __init__.py, yaml, checkpoints), bringup with
 #                   the launch files (.launch.py and their .launch.xml twins), RViz configs, parameter yaml files
 #   wheels/         pcdet-<ver>-cp3XX-linux_x86_64.whl (OpenPCDet fork, compiled; CUDA ops included)
-#   install_binary.sh, 모듈 설치 방법.txt, 모듈 실행 방법.txt, tools/replay_check.py, VERSION
+#   설치하기.desktop, 실행 방법.txt, and .lidar_detection/ (hidden: install_binary.sh, launcher.sh, wheels/, tools/replay_check.py, VERSION)
 # Everything is built for the running interpreter (same Python minor version and GPU architecture are required on the
 # target machine; Ubuntu 26.04 / Python 3.14 / sm 8.9 for the KRISO deployment PC).
 # =====================================================================================================================
@@ -32,7 +32,7 @@ OFFLINE_WHEELS="${OFFLINE_WHEELS:-}"
 # short fixed names (version, python tag and date are recorded in VERSION inside the archive)
 NAME="lidar_detection_binary"
 [ -n "$OFFLINE_WHEELS" ] && NAME="lidar_detection_binary_offline"
-DIST="$OUT/$NAME"; rm -rf "$DIST"; mkdir -p "$DIST/wheels"
+DIST="$OUT/$NAME"; rm -rf "$DIST"; INT="$DIST/.lidar_detection"; mkdir -p "$INT/wheels"   # everything but install/, 설치하기.desktop and 실행 방법.txt is hidden in .lidar_detection/
 WS="$(mktemp -d /tmp/ld_binary_ws.XXXX)"; mkdir -p "$WS/src"; ln -s "$REPO" "$WS/src/lidar_detection"
 
 log "1/4 colcon build (compiled modules, XML launch only) -> $DIST/install"
@@ -51,23 +51,23 @@ find "$REPO/lidar_perception_tracking" "$REPO/third_party/tracker_task" \( -name
 ls "$DIST/install"
 
 log "2/4 pcdet wheel (compiled)"
-python "$REPO/tools/binary/build_wheel.py" "$REPO/third_party/OpenPCDet" pcdet "$DIST/wheels"
+python "$REPO/tools/binary/build_wheel.py" "$REPO/third_party/OpenPCDet" pcdet "$INT/wheels"
 
 if [ -n "$OFFLINE_WHEELS" ]; then
   log "2b/4 offline bundle: copying wheels from $OFFLINE_WHEELS"
   ls "$OFFLINE_WHEELS"/torch-*.whl "$OFFLINE_WHEELS"/spconv*.whl "$OFFLINE_WHEELS"/cumm*.whl >/dev/null || { echo "[error] $OFFLINE_WHEELS must hold torch, cumm and spconv wheels (see docs/Installation_Binary.md)"; exit 1; }
-  cp "$OFFLINE_WHEELS"/*.whl "$OFFLINE_WHEELS"/*.tar.gz "$DIST/wheels/" 2>/dev/null || true
-  ls "$DIST/wheels" | wc -l | xargs echo "  wheels:"
+  cp "$OFFLINE_WHEELS"/*.whl "$OFFLINE_WHEELS"/*.tar.gz "$INT/wheels/" 2>/dev/null || true
+  ls "$INT/wheels" | wc -l | xargs echo "  wheels:"
 fi
 
 log "3/4 docs, installer, version"
-cp "$REPO/tools/binary/install_binary.sh" "$DIST/"
-mkdir -p "$DIST/tools" && cp "$REPO/tools/replay_check.py" "$DIST/tools/"   # bag replay self-check (used in the manual)
-cp "$REPO/tools/binary/모듈_설치_방법.txt" "$DIST/모듈 설치 방법.txt"; cp "$REPO/tools/binary/모듈_실행_방법.txt" "$DIST/모듈 실행 방법.txt"
-cp "$REPO/tools/binary/launcher.sh" "$REPO/tools/binary/설치하기.desktop" "$REPO/tools/binary/실행하기.desktop" "$DIST/"; chmod +x "$DIST"/*.desktop "$DIST/launcher.sh"   # double-click launchers (open a terminal)   # plain-text install guide shipped with the archive (docs/Installation_Binary.md stays in Doxygen)
-cp "$REPO/docs/installation.sh" "$DIST/wheels/.env_installer.sh"   # install_binary.sh reuses its environment stages
-printf 'lidar_detection %s\npython %s\nvariant %s\nbuilt %s on %s\n' "$VER" "$PYTAG" "$([ -n "$OFFLINE_WHEELS" ] && echo offline || echo online)" "$(date -Is)" "$(hostname)" > "$DIST/VERSION"
-[ -n "$OFFLINE_WHEELS" ] && [ -f "$OFFLINE_WHEELS/ARCHES" ] && cp "$OFFLINE_WHEELS/ARCHES" "$DIST/wheels/ARCHES" || true
+cp "$REPO/tools/binary/install_binary.sh" "$REPO/tools/binary/launcher.sh" "$INT/"; chmod +x "$INT/launcher.sh"
+mkdir -p "$INT/tools" && cp "$REPO/tools/replay_check.py" "$INT/tools/"   # bag replay self-check
+cp "$REPO/docs/installation.sh" "$INT/wheels/.env_installer.sh"   # install_binary.sh reuses its environment stages
+printf 'lidar_detection %s\npython %s\nvariant %s\nbuilt %s on %s\n' "$VER" "$PYTAG" "$([ -n "$OFFLINE_WHEELS" ] && echo offline || echo online)" "$(date -Is)" "$(hostname)" > "$INT/VERSION"
+[ -n "$OFFLINE_WHEELS" ] && [ -f "$OFFLINE_WHEELS/ARCHES" ] && cp "$OFFLINE_WHEELS/ARCHES" "$INT/wheels/ARCHES" || true
+cp "$REPO/tools/binary/설치하기.desktop" "$DIST/"; chmod +x "$DIST/설치하기.desktop"        # double-click installer (opens a terminal)
+cp "$REPO/tools/binary/실행_방법.txt" "$DIST/실행 방법.txt"                                  # the only text file the user sees
 
 log "4/4 archive"
 (cd "$OUT" && tar czf "$NAME.tar.gz" "$NAME")

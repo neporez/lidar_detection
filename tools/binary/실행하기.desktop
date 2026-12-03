@@ -2,7 +2,7 @@
 Type=Application
 Name=실행하기 (탐지+추적+RViz, 패킷 입력)
 Comment=env.sh 를 읽고 perception_viz.launch.py input:=packets 를 실행합니다
-Exec=bash -c "cd \\"\\$(dirname \\"\\${1#file://}\\")\\" && bash launcher.sh run" _ %k
+Exec=bash -c "cd \\"\\$(dirname \\"\\${1#file://}\\")\\" && bash .lidar_detection/launcher.sh run" _ %k
 Terminal=true
 Icon=utilities-terminal
 Categories=Utility;

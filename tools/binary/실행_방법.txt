@@ -1,14 +1,33 @@
-모듈 실행 방법
-==============
+lidar_detection 설치 및 실행 방법
+=================================
 
-설치가 끝난 뒤(모듈 설치 방법.txt) 아래 순서로 실행합니다.
+필요한 환경: Ubuntu 26.04, ROS 2 Lyrical, NVIDIA 드라이버 580 이상, 인터넷 연결, sudo 권한 (CUDA 설치 1회)
 
 
-1. 실행
+1. 설치
 -------
 
-  파일 관리자에서 "실행하기.desktop" 을 더블클릭하면 터미널 창이 열리며 탐지 + 추적 + RViz (패킷 입력) 가 실행됩니다.
-  터미널에서 직접 실행할 때는 매 터미널에서 env.sh 를 먼저 읽습니다.
+  "설치하기.desktop" 을 더블클릭합니다. (처음 한 번은 "신뢰하고 실행(Trust and Launch)" 확인)
+  터미널 창이 열리고 sudo 비밀번호를 한 번 물은 뒤 CUDA, 파이썬 가상 환경(~/venv/lidar_detection), PyTorch 등을 설치합니다. (30~90분)
+  설치가 끝나면 이 폴더에 env.sh 가 생깁니다. 중간에 끊기면 다시 더블클릭하면 이어서 진행됩니다.
+
+  터미널에서 직접 설치할 때:
+
+  bash .lidar_detection/install_binary.sh
+
+  ROS 2 워크스페이스가 이미 있는 PC 에서는 (미리 colcon build 된 워크스페이스):
+
+  EXISTING_WS=~/ros2_ws bash .lidar_detection/install_binary.sh
+
+  - 기존 워크스페이스에 이미 있는 메시지 패키지 (detect_msgs, gnss_msgs, ouster_sensor_msgs 등) 는 기존 것을 사용하고
+    (이 배포판의 복사본은 install/_not_used/ 로 옮겨짐, 정의가 다르면 경고), env.sh 가 기존 워크스페이스를 먼저 읽도록 만들어집니다.
+    기존 워크스페이스의 파일은 수정하지 않습니다.
+
+
+2. 실행
+-------
+
+  매 터미널에서 env.sh 를 먼저 읽습니다.
 
   source <이 폴더>/env.sh
 
@@ -28,15 +47,12 @@
 
   ros2 bag play <bag 폴더> --loop
 
-  동작 확인:
-
-  ros2 topic hz /detection/objects                      # 10 Hz 이면 정상
-  python3 tools/replay_check.py --seconds 30 --expect-tracking   # RESULT: OK 이면 정상
+  동작 확인:   ros2 topic hz /detection/objects      (10 Hz 이면 정상)
 
   종료: bag 재생 터미널에서 Ctrl-C, 그 다음 launch 터미널에서 Ctrl-C
 
 
-2. 파라미터 변경
+3. 파라미터 변경
 ----------------
 
   설정 파일을 고친 뒤 노드를 다시 실행하면 적용됩니다. 위치: install/lidar_perception_bringup/share/lidar_perception_bringup/config/
