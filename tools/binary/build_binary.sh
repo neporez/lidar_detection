@@ -13,7 +13,7 @@
 #                   Python packages as Cython-compiled .so modules (+ __init__.py, yaml, checkpoints), bringup with
 #                   the launch files (.launch.py and their .launch.xml twins), RViz configs, parameter yaml files
 #   wheels/         pcdet-<ver>-cp3XX-linux_x86_64.whl (OpenPCDet fork, compiled; CUDA ops included)
-#   install_binary.sh, 모듈 설치 방법.txt, tools/replay_check.py, VERSION
+#   install_binary.sh, 모듈 설치 방법.txt, 모듈 실행 방법.txt, tools/replay_check.py, VERSION
 # Everything is built for the running interpreter (same Python minor version and GPU architecture are required on the
 # target machine; Ubuntu 26.04 / Python 3.14 / sm 8.9 for the KRISO deployment PC).
 # =====================================================================================================================
@@ -63,7 +63,7 @@ fi
 log "3/4 docs, installer, version"
 cp "$REPO/tools/binary/install_binary.sh" "$DIST/"
 mkdir -p "$DIST/tools" && cp "$REPO/tools/replay_check.py" "$DIST/tools/"   # bag replay self-check (used in the manual)
-cp "$REPO/tools/binary/모듈_설치_방법.txt" "$DIST/모듈 설치 방법.txt"   # plain-text install guide shipped with the archive (docs/Installation_Binary.md stays in Doxygen)
+cp "$REPO/tools/binary/모듈_설치_방법.txt" "$DIST/모듈 설치 방법.txt"; cp "$REPO/tools/binary/모듈_실행_방법.txt" "$DIST/모듈 실행 방법.txt"   # plain-text install guide shipped with the archive (docs/Installation_Binary.md stays in Doxygen)
 cp "$REPO/docs/installation.sh" "$DIST/wheels/.env_installer.sh"   # install_binary.sh reuses its environment stages
 printf 'lidar_detection %s\npython %s\nvariant %s\nbuilt %s on %s\n' "$VER" "$PYTAG" "$([ -n "$OFFLINE_WHEELS" ] && echo offline || echo online)" "$(date -Is)" "$(hostname)" > "$DIST/VERSION"
 [ -n "$OFFLINE_WHEELS" ] && [ -f "$OFFLINE_WHEELS/ARCHES" ] && cp "$OFFLINE_WHEELS/ARCHES" "$DIST/wheels/ARCHES" || true
