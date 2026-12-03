@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=설치하기 (lidar_detection)
+Comment=install_binary.sh 를 터미널에서 실행합니다
+Exec=bash -c "cd \\"\\$(dirname \\"\\${1#file://}\\")\\" && bash launcher.sh install" _ %k
+Terminal=true
+Icon=utilities-terminal
+Categories=Utility;

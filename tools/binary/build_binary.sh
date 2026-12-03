@@ -63,7 +63,8 @@ fi
 log "3/4 docs, installer, version"
 cp "$REPO/tools/binary/install_binary.sh" "$DIST/"
 mkdir -p "$DIST/tools" && cp "$REPO/tools/replay_check.py" "$DIST/tools/"   # bag replay self-check (used in the manual)
-cp "$REPO/tools/binary/모듈_설치_방법.txt" "$DIST/모듈 설치 방법.txt"; cp "$REPO/tools/binary/모듈_실행_방법.txt" "$DIST/모듈 실행 방법.txt"   # plain-text install guide shipped with the archive (docs/Installation_Binary.md stays in Doxygen)
+cp "$REPO/tools/binary/모듈_설치_방법.txt" "$DIST/모듈 설치 방법.txt"; cp "$REPO/tools/binary/모듈_실행_방법.txt" "$DIST/모듈 실행 방법.txt"
+cp "$REPO/tools/binary/launcher.sh" "$REPO/tools/binary/설치하기.desktop" "$REPO/tools/binary/실행하기.desktop" "$DIST/"; chmod +x "$DIST"/*.desktop "$DIST/launcher.sh"   # double-click launchers (open a terminal)   # plain-text install guide shipped with the archive (docs/Installation_Binary.md stays in Doxygen)
 cp "$REPO/docs/installation.sh" "$DIST/wheels/.env_installer.sh"   # install_binary.sh reuses its environment stages
 printf 'lidar_detection %s\npython %s\nvariant %s\nbuilt %s on %s\n' "$VER" "$PYTAG" "$([ -n "$OFFLINE_WHEELS" ] && echo offline || echo online)" "$(date -Is)" "$(hostname)" > "$DIST/VERSION"
 [ -n "$OFFLINE_WHEELS" ] && [ -f "$OFFLINE_WHEELS/ARCHES" ] && cp "$OFFLINE_WHEELS/ARCHES" "$DIST/wheels/ARCHES" || true

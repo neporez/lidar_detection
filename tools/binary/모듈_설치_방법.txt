@@ -11,6 +11,9 @@
   cd lidar_detection_binary
   bash install_binary.sh
 
+  (터미널 대신 파일 관리자에서 "설치하기.desktop" 을 더블클릭해도 됩니다. 처음 한 번은 "신뢰하고 실행(Trust and Launch)"
+   확인을 누르면 터미널 창이 열리며 같은 설치가 진행됩니다. 실행도 "실행하기.desktop" 더블클릭으로 할 수 있습니다.)
+
   - sudo 비밀번호를 한 번 묻고 CUDA를 설치한 뒤, ~/venv/lidar_detection 에 파이썬 가상 환경을 만들어
     PyTorch 등 추론에 필요한 패키지를 설치하고, 이 폴더 안에 env.sh 를 만듭니다. (30~90분)
   - 중간에 끊기면 같은 명령을 다시 실행하면 이어서 진행됩니다.
