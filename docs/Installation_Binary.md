@@ -1,21 +1,38 @@
 # 컴파일 배포판 설치 및 실행
 
-소스코드 없이 실행하는 배포판 `lidar_detection_binary.tar.gz` 입니다. 탐지·추적·시각화 노드는 컴파일된 모듈(`.so`)로 들어 있고,
-launch 파일과 파라미터 yaml, 학습 모델 2종은 소스판과 같습니다.
+소스코드 없이 실행하는 배포판 `lidar_detection_binary.tar.gz` 입니다. 압축을 풀면 아래 세 항목이 보입니다.
+
+| 항목 | 내용 |
+|---|---|
+| `install/` | ROS 2 패키지의 빌드 결과. 탐지·추적·시각화 노드(컴파일된 모듈), 메시지 패키지, launch 파일, 파라미터 yaml, RViz 설정, 모델 설정과 체크포인트 2종 |
+| `설치하기.desktop` | 더블클릭 설치 |
+| `실행 방법.txt` | 설치·실행·파라미터 변경 안내 (이 문서와 같은 내용) |
 
 받는 PC에 필요한 것: Ubuntu 26.04, ROS 2 Lyrical, NVIDIA 드라이버 580 이상, 인터넷 연결 (PyTorch 등 내려받기), sudo 권한 (CUDA 설치 1회).
 
 ## 1. 설치
 
+`설치하기.desktop`을 더블클릭합니다 (처음 한 번은 "신뢰하고 실행" 확인). 터미널 창이 열리고 sudo 비밀번호를 한 번 물은 뒤
+CUDA 13.1, 파이썬 가상 환경(`~/venv/lidar_detection`), PyTorch와 추론에 필요한 패키지를 설치하며, 끝나면 폴더 안에 `env.sh`가
+생깁니다 (30~90분). 중간에 끊기면 다시 더블클릭하면 이어서 진행됩니다. 터미널에서 직접 설치하려면:
+
 ```bash
 tar xzf lidar_detection_binary.tar.gz
 cd lidar_detection_binary
-bash install_binary.sh        # 30~60분. sudo 비밀번호를 한 번 묻고(CUDA), 나머지는 사용자 권한으로 진행
+bash .lidar_detection/install_binary.sh
 ```
 
-설치 스크립트는 CUDA 13.1을 apt로 설치하고, `~/venv/lidar_detection`에 파이썬 가상 환경을 만들어 PyTorch와 추론에 필요한
-패키지를 설치한 뒤, 폴더 안에 `env.sh`를 만듭니다. 중간에 끊겨도 다시 실행하면 이어서 진행합니다. venv 위치를 바꾸려면
-`VENV=/경로 bash install_binary.sh`, CUDA가 이미 설치된 PC에서는 `SKIP_APT=1 bash install_binary.sh`.
+venv 위치를 바꾸려면 `VENV=/경로 bash .lidar_detection/install_binary.sh`, CUDA가 이미 설치된 PC에서는 `SKIP_APT=1`.
+
+### 1-1. 기존 ROS 2 워크스페이스가 있는 PC에 설치할 때
+
+```bash
+EXISTING_WS=~/ros2_ws bash .lidar_detection/install_binary.sh
+```
+
+그 워크스페이스에 이미 있는 메시지 패키지(detect_msgs, gnss_msgs, ouster_sensor_msgs 등)는 배포판의 복사본 대신 기존 것을
+쓰도록 정리되고(복사본은 `install/_not_used/`로 이동, 정의가 다르면 경고), `env.sh`가 기존 워크스페이스를 먼저 source 한 뒤
+배포판을 source 하도록 만들어집니다. 기존 워크스페이스는 수정하지 않습니다.
 
 ## 2. 실행
 
@@ -37,19 +54,7 @@ ros2 launch lidar_perception_bringup detection_viz.launch.py                    
 | `use_sim_time` | `false` | bag 재생 시각을 쓸 때 `true` |
 
 bag으로 시험할 때는 다른 터미널에서 `source env.sh` 후 `ros2 bag play <bag> --loop`. 동작 확인은 `ros2 topic hz /detection/objects`
-(10 Hz이면 정상).
-
-## 2-1. 기존 ROS 2 워크스페이스가 있는 PC에 설치할 때
-
-설치할 때 기존 워크스페이스를 알려 주면 됩니다.
-
-```bash
-EXISTING_WS=~/ros2_ws bash install_binary.sh
-```
-
-스크립트가 (1) 그 워크스페이스에 이미 있는 메시지 패키지(detect_msgs, gnss_msgs, ouster_sensor_msgs 등)는 배포판의 복사본을
-`install/_not_used/`로 치워 기존 것을 쓰게 하고 — 메시지 정의가 다르면 경고를 출력 — (2) `env.sh`가 기존 워크스페이스를 먼저
-source 한 뒤 배포판을 source 하도록 만듭니다. 이후 실행 방법은 같습니다. 기존 워크스페이스는 수정하지 않습니다.
+(10 Hz이면 정상). 종료는 bag 재생 터미널에서 Ctrl-C, 그 다음 launch 터미널에서 Ctrl-C.
 
 ## 3. 파라미터 수정
 
