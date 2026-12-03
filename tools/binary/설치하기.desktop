@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=설치하기 (lidar_detection)
-Comment=터미널을 열어 설치 스크립트를 실행합니다
-Exec=bash -c "cd \\"\\$(dirname \\"\\${1#file://}\\")\\" && bash .lidar_detection/launcher.sh install" _ %k
-Terminal=true
-Icon=utilities-terminal
-Categories=Utility;

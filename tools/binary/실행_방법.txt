@@ -7,12 +7,14 @@ lidar_detection 설치 및 실행 방법
 1. 설치
 -------
 
-  "설치하기.desktop" 을 더블클릭합니다. (처음 한 번은 "신뢰하고 실행(Trust and Launch)" 확인)
+  파일 관리자에서 "설치하기.sh" 를 오른쪽 클릭 -> "프로그램으로 실행(Run as a Program)" 을 누릅니다.
+  (더블클릭은 Ubuntu 파일 관리자의 정책상 텍스트 편집기로 열립니다.)
   터미널 창이 열리고 sudo 비밀번호를 한 번 물은 뒤 CUDA, 파이썬 가상 환경(~/venv/lidar_detection), PyTorch 등을 설치합니다. (30~90분)
-  설치가 끝나면 이 폴더에 env.sh 가 생깁니다. 중간에 끊기면 다시 더블클릭하면 이어서 진행됩니다.
+  설치가 끝나면 이 폴더에 env.sh 가 생깁니다. 중간에 끊기면 다시 실행하면 이어서 진행됩니다.
 
-  터미널에서 직접 설치할 때:
+  터미널에서 직접 설치할 때 (둘 중 하나):
 
+  bash 설치하기.sh
   bash .lidar_detection/install_binary.sh
 
   ROS 2 워크스페이스가 이미 있는 PC 에서는 (미리 colcon build 된 워크스페이스):
