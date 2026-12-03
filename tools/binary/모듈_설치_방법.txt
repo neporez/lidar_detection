@@ -14,18 +14,8 @@
   - sudo 비밀번호를 한 번 묻고 CUDA를 설치한 뒤, ~/venv/lidar_detection 에 파이썬 가상 환경을 만들어
     PyTorch 등 추론에 필요한 패키지를 설치하고, 이 폴더 안에 env.sh 를 만듭니다. (30~90분)
   - 중간에 끊기면 같은 명령을 다시 실행하면 이어서 진행됩니다.
-
-  실행 (매 터미널에서 env.sh 를 먼저 읽습니다):
-
-  source <이 폴더>/env.sh
-  ros2 launch lidar_perception_bringup perception_viz.launch.py input:=packets     # 탐지 + 추적 + RViz, Ouster 원시 패킷 입력
-  ros2 launch lidar_perception_bringup perception.launch.py                        # 탐지 + 추적, PointCloud2 입력
-
-  - launch 인자: input (pointcloud | packets), pointcloud_qos (auto | reliable | best_effort),
-    output_rate_hz (연동 출력 주기 상한, 예: output_rate_hz:=2.0), use_sim_time (bag 재생 시 true)
-  - 파라미터: install/lidar_perception_bringup/share/lidar_perception_bringup/config/ 의 yaml 파일
-    (detection.yaml: 점수 임계값, 체크포인트 / tracker.yaml: 포즈 토픽, 출력 주기 / ouster_packets.yaml / viz.yaml)
-  - 동작 확인: ros2 topic hz /detection/objects (10 Hz 이면 정상), 또는 python3 tools/replay_check.py --seconds 30
+  - 가상 환경 위치를 바꾸려면: VENV=/원하는/경로 bash install_binary.sh
+  - CUDA 가 이미 설치된 PC 에서는: SKIP_APT=1 bash install_binary.sh
 
 
 2. ROS 2 워크스페이스가 이미 있는 경우
@@ -38,11 +28,54 @@
   EXISTING_WS=~/ros2_ws bash install_binary.sh
 
   - 기존 워크스페이스에 이미 있는 메시지 패키지 (detect_msgs, gnss_msgs, ouster_sensor_msgs 등) 는
-    이 배포판의 복사본 대신 기존 것을 사용합니다 (복사본은 install/_not_used/ 로 옮겨짐, 정의가 다르면 경고 출력).
+    이 배포판의 복사본 대신 기존 것을 사용합니다 (복사본은 install/_not_used/ 로 옮겨지고, 정의가 다르면 경고가 출력됩니다).
   - env.sh 가 기존 워크스페이스 -> 가상 환경 -> 이 배포판 순서로 환경을 읽도록 만들어집니다.
   - 기존 워크스페이스의 파일은 수정하지 않습니다.
 
-  실행은 1 과 같습니다:
+
+3. 실행 방법
+------------
+
+  매 터미널에서 env.sh 를 먼저 읽습니다.
 
   source <이 폴더>/env.sh
-  ros2 launch lidar_perception_bringup perception_viz.launch.py input:=packets
+
+  ros2 launch lidar_perception_bringup perception_viz.launch.py input:=packets     # 탐지 + 추적 + RViz, Ouster 원시 패킷 입력
+  ros2 launch lidar_perception_bringup perception.launch.py                        # 탐지 + 추적, PointCloud2 입력
+  ros2 launch lidar_perception_bringup detection_only.launch.py input:=packets     # 탐지만
+  ros2 launch lidar_perception_bringup detection_viz.launch.py                     # 탐지 + RViz
+
+  launch 인자
+    input            pointcloud (기본, 드라이버의 PointCloud2) | packets (Ouster 원시 패킷)
+    pointcloud_qos   auto (기본: packets 면 reliable, 아니면 best_effort) | reliable | best_effort
+    output_rate_hz   연동 출력(/alg1/dl_pst_detection) 발행 주기 상한 [Hz], 0 = 매 프레임. 예: output_rate_hz:=2.0
+    use_sim_time     bag 재생 시각을 쓸 때 true
+    ouster_metadata_path   센서 메타데이터 JSON 경로 (packets 입력, 센서가 바뀐 경우)
+
+  bag 으로 시험할 때 (다른 터미널에서, env.sh 를 읽은 뒤):
+
+  ros2 bag play <bag 폴더> --loop
+
+  동작 확인:
+
+  ros2 topic hz /detection/objects                      # 10 Hz 이면 정상
+  python3 tools/replay_check.py --seconds 30 --expect-tracking   # RESULT: OK 이면 정상
+
+  종료: bag 재생 터미널에서 Ctrl-C, 그 다음 launch 터미널에서 Ctrl-C
+
+
+4. 파라미터 변경
+----------------
+
+  설정 파일을 고친 뒤 노드를 다시 실행하면 적용됩니다. 위치: install/lidar_perception_bringup/share/lidar_perception_bringup/config/
+
+    detection.yaml        입력·출력 토픽, 점수 임계값 score_threshold, 체크포인트 ckpt_path
+                          (voxelnext_kriso_real_epoch_80.pth: 실측 전용 / voxelnext_kriso_real_sim2000_epoch_80.pth: 실측 + 합성)
+    tracker.yaml          자선 포즈 토픽 gnss_topic, 방위 규약 heading_convention, 연동 출력 주기 output_rate_hz
+    ouster_packets.yaml   패킷 토픽, 메타데이터 경로, 시각 기준
+    viz.yaml              시각화 마커
+
+  모델 추론 설정(복셀 크기, 입력 범위, NMS 임계값):
+    install/lidar_perception_detection/lib/python3.14/site-packages/lidar_perception_detection/cfgs/kriso_models/kriso_voxelnext_deploy.yaml
+
+  실행 중 변경: ros2 param set /lidar_detection_node score_threshold 0.4
