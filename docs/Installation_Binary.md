@@ -5,22 +5,21 @@
 | 항목 | 내용 |
 |---|---|
 | `install/` | ROS 2 패키지의 빌드 결과. 탐지·추적·시각화 노드(컴파일된 모듈), 메시지 패키지, launch 파일, 파라미터 yaml, RViz 설정, 모델 설정과 체크포인트 2종 |
-| `설치하기.sh` | 설치 실행 파일 (파일 관리자에서 오른쪽 클릭 → "프로그램으로 실행") |
-| `실행 방법.txt` | 설치·실행·파라미터 변경 안내 (이 문서와 같은 내용) |
+| `install.sh` | 설치 스크립트 |
+| `실행방법을 읽어주세요.txt` | 설치·실행·파라미터 변경 요약 |
 
 받는 PC에 필요한 것: Ubuntu 26.04, ROS 2 Lyrical, NVIDIA 드라이버 580 이상, 인터넷 연결 (PyTorch 등 내려받기), sudo 권한 (CUDA 설치 1회).
 
 ## 1. 설치
 
-파일 관리자에서 `설치하기.sh`를 오른쪽 클릭하여 "프로그램으로 실행(Run as a Program)"을 누릅니다 (더블클릭은 Ubuntu 파일 관리자의 정책상
-텍스트 편집기로 열립니다). 터미널 창이 열리고 sudo 비밀번호를 한 번 물은 뒤
+터미널에서 `bash install.sh`를 실행합니다 (파일 관리자에서는 오른쪽 클릭 → "프로그램으로 실행"). sudo 비밀번호를 한 번 물은 뒤
 CUDA 13.1, 파이썬 가상 환경(`~/venv/lidar_detection`), PyTorch와 추론에 필요한 패키지를 설치하며, 끝나면 폴더 안에 `env.sh`가
-생깁니다 (30~90분). 중간에 끊기면 다시 실행하면 이어서 진행됩니다. 터미널에서 직접 설치하려면:
+생깁니다 (30~90분). 중간에 끊기면 다시 실행하면 이어서 진행됩니다.
 
 ```bash
 tar xzf lidar_detection_binary.tar.gz
 cd lidar_detection_binary
-bash 설치하기.sh            # = bash .lidar_detection/install_binary.sh
+bash install.sh
 ```
 
 venv 위치를 바꾸려면 `VENV=/경로 bash .lidar_detection/install_binary.sh`, CUDA가 이미 설치된 PC에서는 `SKIP_APT=1`.
